@@ -1,0 +1,6 @@
+node_modules/
+ud/
+privat/
+*.privat.json
+*.pdf
+.DS_Store

@@ -1,0 +1,1229 @@
+(() => {
+  // src/ikoner.js
+  var IKONER = {
+    brand: "M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5H14.5Z",
+    kulilte: "M8 7C6.9 7 6 7.9 6 9V15C6 16.11 6.9 17 8 17H11V15H8V9H11V7H8M14 7C12.9 7 12 7.9 12 9V15C12 16.11 12.9 17 14 17H16C17.11 17 18 16.11 18 15V9C18 7.9 17.11 7 16 7H14M14 9H16V15H14V9",
+    vand: "M2,5V13H4V11H10L12,9L10,7H4V5H2M20,5V7H12L14,9L12,11H20V13H22V5H20M12,13C12,13 10,15.17 10,16.5A2,2 0 0,0 12,18.5A2,2 0 0,0 14,16.5C14,15.17 12,13 12,13Z",
+    stroem: "M17,10H13L17,2H7V4.18L15.46,12.64M3.27,3L2,4.27L7,9.27V13H10V22L13.58,15.86L17.73,20L19,18.73L3.27,3Z",
+    alarm: "M6,6.9L3.87,4.78L5.28,3.37L7.4,5.5L6,6.9M13,1V4H11V1H13M20.13,4.78L18,6.9L16.6,5.5L18.72,3.37L20.13,4.78M4.5,10.5V12.5H1.5V10.5H4.5M19.5,10.5H22.5V12.5H19.5V10.5M6,20H18A2,2 0 0,1 20,22H4A2,2 0 0,1 6,20M12,5A6,6 0 0,1 18,11V19H6V11A6,6 0 0,1 12,5Z",
+    varme: "M20,12H4A2,2 0 0,0 2,14V22H4V20H20V22H22V14A2,2 0 0,0 20,12M7,17A1,1 0 0,1 6,18A1,1 0 0,1 5,17V15A1,1 0 0,1 6,14A1,1 0 0,1 7,15V17M11,17A1,1 0 0,1 10,18A1,1 0 0,1 9,17V15A1,1 0 0,1 10,14A1,1 0 0,1 11,15V17M15,17A1,1 0 0,1 14,18A1,1 0 0,1 13,17V15A1,1 0 0,1 14,14A1,1 0 0,1 15,15V17M19,17A1,1 0 0,1 18,18A1,1 0 0,1 17,17V15A1,1 0 0,1 18,14A1,1 0 0,1 19,15V17Z",
+    lys: "M12,2C9.76,2 7.78,3.05 6.5,4.68L16.31,14.5C17.94,13.21 19,11.24 19,9A7,7 0 0,0 12,2M3.28,4L2,5.27L5.04,8.3C5,8.53 5,8.76 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H14.73L18.73,22L20,20.72L3.28,4M9,20V21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9Z",
+    doer: "M16 11H18V13H16V11M12 3H19A2 2 0 0 1 21 5V19H22V21H2V19H10V5A2 2 0 0 1 12 3M12 5V19H19V5M6.2 5H2.8V4.5A1.7 1.7 0 0 1 6.2 4.5M7 5V4.5A2.5 2.5 0 0 0 2 4.5V5A1 1 0 0 0 1 6V10A1 1 0 0 0 2 11H7A1 1 0 0 0 8 10V6A1 1 0 0 0 7 5",
+    internet: "M2.28,3L1,4.27L2.47,5.74C2.04,6 1.61,6.29 1.2,6.6L3,9C3.53,8.6 4.08,8.25 4.66,7.93L6.89,10.16C6.15,10.5 5.44,10.91 4.8,11.4L6.6,13.8C7.38,13.22 8.26,12.77 9.2,12.47L11.75,15C10.5,15.07 9.34,15.5 8.4,16.2L12,21L14.46,17.73L17.74,21L19,19.72M12,3C9.85,3 7.8,3.38 5.9,4.07L8.29,6.47C9.5,6.16 10.72,6 12,6C15.38,6 18.5,7.11 21,9L22.8,6.6C19.79,4.34 16.06,3 12,3M12,9C11.62,9 11.25,9 10.88,9.05L14.07,12.25C15.29,12.53 16.43,13.07 17.4,13.8L19.2,11.4C17.2,9.89 14.7,9 12,9Z",
+    skaerm: "M14,18V20H16V22H8V20H10V18H3A2,2 0 0,1 1,16V4L0,3L1.41,1.58L22.16,22.34L20.75,23.75L15,18H14M3,16H13L3,6V16M21,2A2,2 0 0,1 23,4V16A2,2 0 0,1 21,18H20.66L18.66,16H21V4H6.66L4.66,2H21Z",
+    bil: "M19.77,7.23L19.78,7.22L16.06,3.5L15,4.56L17.11,6.67C16.17,7.03 15.5,7.93 15.5,9A2.5,2.5 0 0,0 18,11.5C18.36,11.5 18.69,11.42 19,11.29V18.5A1,1 0 0,1 18,19.5A1,1 0 0,1 17,18.5V14A2,2 0 0,0 15,12H14V5A2,2 0 0,0 12,3H6A2,2 0 0,0 4,5V21H14V13.5H15.5V18.5A2.5,2.5 0 0,0 18,21A2.5,2.5 0 0,0 20.5,18.5V9C20.5,8.31 20.22,7.68 19.77,7.23M18,10A1,1 0 0,1 17,9A1,1 0 0,1 18,8A1,1 0 0,1 19,9A1,1 0 0,1 18,10M8,18V13.5H6L10,6V11H12L8,18Z",
+    ventilation: "M12,11A1,1 0 0,0 11,12A1,1 0 0,0 12,13A1,1 0 0,0 13,12A1,1 0 0,0 12,11M12.5,2C17,2 17.11,5.57 14.75,6.75C13.76,7.24 13.32,8.29 13.13,9.22C13.61,9.42 14.03,9.73 14.35,10.13C18.05,8.13 22.03,8.92 22.03,12.5C22.03,17 18.46,17.1 17.28,14.73C16.78,13.74 15.72,13.3 14.79,13.11C14.59,13.59 14.28,14 13.88,14.34C15.87,18.03 15.08,22 11.5,22C7,22 6.91,18.42 9.27,17.24C10.25,16.75 10.69,15.71 10.89,14.79C10.4,14.59 9.97,14.27 9.65,13.87C5.96,15.85 2,15.07 2,11.5C2,7 5.56,6.89 6.74,9.26C7.24,10.25 8.29,10.68 9.22,10.87C9.41,10.39 9.73,9.97 10.14,9.65C8.15,5.96 8.94,2 12.5,2Z",
+    gas: "M16.14 8.79L16.12 8.8C16.35 9.07 16.55 9.39 16.7 9.72L16.79 9.91C17.5 11.6 17 13.55 15.69 14.77C14.5 15.86 12.84 16.15 11.3 15.95C9.84 15.77 8.5 14.85 7.73 13.58C7.5 13.19 7.3 12.75 7.2 12.3C7.07 11.93 7.03 11.57 7 11.2C6.91 9.6 7.55 7.9 8.76 6.9C8.21 8.11 8.34 9.62 9.15 10.67L9.26 10.8C9.4 10.92 9.57 10.96 9.73 10.89C9.88 10.83 10 10.68 10 10.5L9.93 10.28C9.05 7.96 9.79 5.25 11.66 3.72C12.17 3.3 12.8 2.92 13.46 2.75C12.78 4.11 13 5.89 14.09 6.96C14.55 7.43 15.1 7.74 15.58 8.18L16.14 8.79M13.86 13.43L13.85 13.42C14.3 13.03 14.55 12.36 14.53 11.76L14.5 11.44C14.3 10.44 13.43 10.11 12.87 9.38C12.7 9.16 12.55 8.88 12.44 8.6C12.22 9.1 12.2 9.57 12.29 10.11C12.39 10.68 12.62 11.17 12.5 11.76C12.34 12.41 11.83 13.06 10.94 13.27C11.44 13.76 12.25 14.15 13.06 13.87C13.32 13.8 13.65 13.61 13.86 13.43M11 18V19C11 19.55 11.45 20 12 20C12.55 20 13 19.55 13 19V18H15V19C15 19.55 15.45 20 16 20C16.55 20 17 19.55 17 19V18C18.11 18 20 18.9 20 20V22H4V20C4 18.9 5.9 18 7 18V19C7 19.55 7.45 20 8 20C8.55 20 9 19.55 9 19V18H11Z",
+    tag: "M19 16H22L12 7L2 16H5L12 9.69L19 16M7 8.81V7H4V11.5L7 8.81Z",
+    telefon: "M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z",
+    sted: "M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z",
+    tilbage: "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z",
+    blyant: "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
+    print: "M18,3H6V7H18M19,12A1,1 0 0,1 18,11A1,1 0 0,1 19,10A1,1 0 0,1 20,11A1,1 0 0,1 19,12M16,19H8V14H16M19,8H5A3,3 0 0,0 2,11V17H6V21H18V17H22V11A3,3 0 0,0 19,8Z",
+    mobil: "M17,1H7A2,2 0 0,0 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3A2,2 0 0,0 17,1M17,19H7V5H17V19M16,13H13V8H11V13H8L12,17L16,13Z",
+    stop: "M3 16V5.75C3 5.06 3.56 4.5 4.25 4.5S5.5 5.06 5.5 5.75V12H6.5V2.75C6.5 2.06 7.06 1.5 7.75 1.5C8.44 1.5 9 2.06 9 2.75V12H10V1.25C10 .56 10.56 0 11.25 0S12.5 .56 12.5 1.25V12H13.5V3.25C13.5 2.56 14.06 2 14.75 2S16 2.56 16 3.25V15H16.75L18.16 11.47C18.38 10.92 18.84 10.5 19.4 10.31L20.19 10.05C21 9.79 21.74 10.58 21.43 11.37L18.4 19C17.19 22 14.26 24 11 24C6.58 24 3 20.42 3 16Z",
+    info: "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+    pas: "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z",
+    flueben: "M9,20.42L2.79,14.21L5.62,11.38L9,14.77L18.88,4.88L21.71,7.71L9,20.42Z",
+    hjem: "M12 3L2 12H5V20H19V12H22L12 3M13 18H11V16H13V18M13 14H11V8H13V14Z",
+    spoerg: "M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z",
+    pil: "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
+  };
+
+  // src/skabelon.js
+  var FARVER = {
+    roed: "#b3261e",
+    orange: "#b4500b",
+    gul: "#8a6100",
+    groen: "#256b3c",
+    blaa: "#1557a0",
+    lilla: "#6b3fa0",
+    graa: "#46535f",
+    tyrkis: "#0b6b70"
+  };
+  var esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var ikon = (navn) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONER[navn] || IKONER.spoerg}"/></svg>`;
+  var farve = (f) => FARVER[f] || FARVER.graa;
+  var liste = (v) => Array.isArray(v) ? v : [];
+  var telLink = (nr) => String(nr ?? "").replace(/(?!^\+)[^\d]/g, "");
+  var erNummer = (t) => /^\+?[\d ]{3,16}$/.test(String(t || "").trim());
+  var svar = (c, id) => String(c.felter?.[id]?.svar ?? "").trim();
+  var mangler = (c) => Object.entries(c.felter || {}).filter(([id]) => !svar(c, id)).map(([id, f]) => ({ id, ...f }));
+  var lignerKode = (felt, tekst2) => Boolean(felt?.kode) && /\d[\s-]?\d[\s-]?\d[\s-]?\d/.test(String(tekst2 || ""));
+  function sidetal(c) {
+    const tal = { forside: 1, numre: 2, steder: 3 };
+    liste(c.sider).forEach((s, i) => {
+      tal[s.id] = i + 4;
+    });
+    tal.mangler = liste(c.sider).length + 4;
+    return tal;
+  }
+  function tjek(c) {
+    const fejl = [];
+    const tal = sidetal(c);
+    if (!liste(c.sider).length) fejl.push("Der er ingen sider.");
+    const numre = new Set(liste(c.numre).map((n) => n.id));
+    const set = /* @__PURE__ */ new Set();
+    liste(c.sider).forEach((s) => {
+      if (!s.id || !s.titel) fejl.push("En side mangler id eller titel.");
+      if (set.has(s.id) || ["forside", "numre", "steder", "mangler"].includes(s.id)) fejl.push(`Siden "${s.id}" findes to gange.`);
+      set.add(s.id);
+      liste(s.ring).forEach((r) => {
+        if (!numre.has(r)) fejl.push(`Siden "${s.titel}" bruger nummeret "${r}", som ikke findes.`);
+      });
+    });
+    liste(c.numre).forEach((n) => {
+      if (n.felt && !c.felter?.[n.felt]) fejl.push(`Nummeret "${n.navn}" bruger feltet "${n.felt}", som ikke findes.`);
+    });
+    for (const m of JSON.stringify(c).matchAll(/\{\{(felt|side):([\w-]+)\}\}/g)) {
+      if (m[1] === "felt" && !c.felter?.[m[2]]) fejl.push(`Feltet "${m[2]}" findes ikke.`);
+      if (m[1] === "side" && !tal[m[2]]) fejl.push(`Siden "${m[2]}" findes ikke.`);
+    }
+    return [...new Set(fejl)];
+  }
+  var hop = (x, id, indre, klasse = "") => x.form === "kort" ? `<button type="button" class="${klasse}" data-side="${esc(id)}">${indre}</button>` : `<a class="${klasse}" href="#${esc(id)}">${indre}</a>`;
+  function tekst(c, x, raa) {
+    const tal = sidetal(c);
+    return esc(raa).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\{\{side:([\w-]+)\}\}/g, (_, id) => hop(x, id, x.form === "kort" ? `»${esc(liste(c.sider).find((q) => q.id === id)?.kort || id)}«` : `side ${tal[id] ?? "?"}`, "sidehop")).replace(/\{\{felt:([\w-]+)\}\}/g, (_, id) => {
+      const s = svar(c, id);
+      if (s) return `<span class="svar">${telGoer(s)}</span>`;
+      return `<span class="udfyld"><b>Udfyld:</b> ${esc(c.felter?.[id]?.navn || id)}</span>`;
+    });
+  }
+  var telGoer = (s) => erNummer(s) ? `<a class="tel" href="tel:${telLink(s)}">${esc(s)}</a>` : esc(s);
+  function nummerRaekke(c, x, n, stor) {
+    const nr = n.felt ? svar(c, n.felt) : n.nummer;
+    const h = n.haster ? " haster" : "";
+    const hoejre = nr ? erNummer(nr) ? `<a class="nr" href="tel:${telLink(nr)}">${ikon("telefon")}<span>${esc(nr)}</span></a>` : `<span class="nr tekst"><span>${esc(nr)}</span></span>` : '<span class="nr tom"><b>Udfyld</b></span>';
+    return `<li class="nummer${h}${stor ? " stor" : ""}"><span class="hvem"><b>${esc(n.navn)}</b>${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ""}</span>${hoejre}</li>`;
+  }
+  var hoved = (c, x, id, titel, ik, f) => `<header class="hoved" style="--f:${farve(f)}">${ikon(ik)}<h2>${esc(titel)}</h2><span class="sidetal"><small>Side</small>${sidetal(c)[id]}</span></header>`;
+  var fod = (c, x) => x.form === "kort" ? "" : `<footer class="fod">${hop(x, "forside", `${ikon("tilbage")}Til forsiden`, "tilforside")}<span>${esc(c.titel || "Nødmappe")}</span><span>Opdateret ${esc(c.opdateret || "")}</span></footer>`;
+  function forsideHtml(c, x) {
+    const tal = sidetal(c);
+    const knapper = liste(c.sider).map((s) => hop(
+      x,
+      s.id,
+      `<span class="kikon">${ikon(s.ikon)}</span><span class="ktekst"><b>${esc(s.kort || s.titel)}</b>${s.under ? `<small>${esc(s.under)}</small>` : ""}</span><span class="kside">${x.form === "kort" ? ikon("pil") : tal[s.id]}</span>`,
+      "valg"
+    ).replace('class="valg"', `class="valg" style="--f:${farve(s.farve)}"`)).join("");
+    return `<section class="ark forside" id="forside">
+    <div class="top"><p class="over">${esc(c.titel || "Nødmappe")}</p><h1>Hvad er der galt?</h1></div>
+    <a class="et12" href="tel:112">${ikon("telefon")}<span><b>Fare, brand eller tilskadekomne: ring 112 først</b>${c.adresse ? `<small>Sig adressen: ${tekst(c, x, c.adresse)}</small>` : ""}</span></a>
+    <nav class="valgene">${knapper}</nav>
+    <div class="ekstra">${hop(x, "numre", `${ikon("telefon")}<span>Vigtige numre</span><i>${x.form === "kort" ? "" : tal.numre}</i>`, "mini")}${hop(x, "steder", `${ikon("sted")}<span>Her sidder tingene</span><i>${x.form === "kort" ? "" : tal.steder}</i>`, "mini")}</div>
+    ${x.form === "kort" ? "" : `<footer class="fod"><span>${esc(c.undertitel || "")}</span><span>Opdateret ${esc(c.opdateret || "")}</span></footer>`}
+  </section>`;
+  }
+  function numreHtml(c, x) {
+    return `<section class="ark" id="numre">${hoved(c, x, "numre", "Vigtige numre", "telefon", "roed")}
+    ${c.adresse ? `<p class="adresse">${ikon("sted")}<span><small>Vores adresse</small><b>${tekst(c, x, c.adresse)}</b></span></p>` : ""}
+    <ul class="numre">${liste(c.numre).map((n) => nummerRaekke(c, x, n)).join("")}</ul>${fod(c, x)}</section>`;
+  }
+  function stederHtml(c, x) {
+    const steder = Object.entries(c.felter || {}).filter(([, f]) => f.sted);
+    return `<section class="ark" id="steder">${hoved(c, x, "steder", "Her sidder tingene", "sted", "blaa")}
+    <p class="indled">Gå en tur sammen, og find tingene, mens alt virker.</p>
+    <dl class="steder">${steder.map(([id, f]) => {
+      const s = svar(c, id);
+      return `<div class="${s ? "" : "tomt"}"><dt>${esc(f.sted)}</dt><dd>${s ? telGoer(s) : `<span class="udfyld"><b>Udfyld:</b> ${esc(f.navn)}</span>`}</dd></div>`;
+    }).join("")}</dl>${fod(c, x)}</section>`;
+  }
+  function sideHtml(c, x, id) {
+    const s = liste(c.sider).find((e) => e.id === id);
+    if (!s) return "";
+    let nr = 0;
+    const trin = (t) => `<li><span class="tal">${++nr}</span><div>${tekst(c, x, t)}</div></li>`;
+    const dele = liste(s.dele).map((d) => {
+      nr = 0;
+      return `<div class="del"><h3>${esc(d.titel)}</h3><ol class="trin">${liste(d.trin).map(trin).join("")}</ol></div>`;
+    }).join("");
+    nr = 0;
+    const alene = liste(s.trin).length ? `<ol class="trin">${s.trin.map(trin).join("")}</ol>` : "";
+    const lamper = liste(s.lamper).length ? `<ul class="lamper">${s.lamper.map((l) => `<li><i style="--l:${/^#[0-9a-f]{3,8}$/i.test(l.farve) ? l.farve : "transparent"}"></i><b>${esc(l.navn)}</b><span>${tekst(c, x, l.tekst)}</span></li>`).join("")}</ul>` : "";
+    const boks = (klasse, ik, titel, punkter) => liste(punkter).length ? `<div class="boks ${klasse}"><h3>${ikon(ik)}${titel}</h3><ul>${punkter.map((p) => `<li>${tekst(c, x, p)}</li>`).join("")}</ul></div>` : "";
+    const numre = liste(s.ring).map((r) => liste(c.numre).find((n) => n.id === r)).filter(Boolean);
+    return `<section class="ark side" id="${esc(id)}" style="--f:${farve(s.farve)}">${hoved(c, x, id, s.titel, s.ikon, s.farve)}
+    ${s.fare ? `<p class="fare">${ikon("pas")}<span>${tekst(c, x, s.fare)}</span></p>` : ""}
+    ${s.rolig ? `<p class="rolig">${ikon("flueben")}<span>${tekst(c, x, s.rolig)}</span></p>` : ""}
+    <div class="venstre">${alene}${lamper}${dele}</div>
+    <div class="hoejre">${boks("ikke", "stop", "Lad være med det her", s.ikke)}
+    ${numre.length ? `<div class="boks ring"><h3>${ikon("telefon")}Ring til</h3><ul class="numre">${numre.map((n) => nummerRaekke(c, x, n, true)).join("")}</ul></div>` : ""}
+    ${boks("viden", "info", "Godt at vide", s.viden)}</div>
+    ${fod(c, x)}</section>`;
+  }
+  function manglerHtml(c, x) {
+    const m = mangler(c);
+    if (!m.length) return "";
+    return `<section class="ark" id="mangler">${hoved(c, x, "mangler", "Det mangler vi at skrive", "blyant", "graa")}
+    <p class="indled">Skriv svarene i Home Assistant på siden Nødmappe, eller skriv dem her med en kuglepen. Skriv aldrig selve koderne, kun hvor de ligger.</p>
+    <ol class="skriv">${m.map((f) => `<li><span>${esc(f.navn)}</span><i></i></li>`).join("")}</ol>${fod(c, x)}</section>`;
+  }
+  var alleSider = (c, x) => [forsideHtml(c, x), numreHtml(c, x), stederHtml(c, x), ...liste(c.sider).map((s) => sideHtml(c, x, s.id)), manglerHtml(c, x)].join("\n");
+  var FAELLES = `
+*{box-sizing:border-box}
+.ikon{width:1em;height:1em;fill:currentColor;flex:none;display:block}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+b{font-weight:700}
+.hoved{display:flex;align-items:center;gap:.5em;background:var(--f);color:#fff;border-radius:.6em;padding:.45em .7em}
+.hoved h2{font-size:1em;line-height:1.1;font-weight:800;flex:1;letter-spacing:-.01em}
+.hoved .ikon{font-size:1.35em}
+.sidetal{font-weight:800;line-height:1;text-align:center}.sidetal small{display:block;font-size:.4em;font-weight:600;margin-bottom:.15em}
+.trin{display:grid;gap:.6em}
+.trin li{display:flex;gap:.65em;align-items:flex-start}
+.tal{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--f,#46535f);color:#fff;font-weight:800;display:grid;place-items:center;line-height:1}
+.trin li>div{padding-top:.18em;padding-right:.35em;min-width:0;overflow-wrap:anywhere;word-break:normal}
+.udfyld{display:inline;line-height:1.62;background:#fff3c4;color:#3d2f00;border:1.5px dashed #a87900;border-radius:.35em;padding:.05em .4em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.svar{font-weight:700}
+.fare,.rolig{display:flex;gap:.6em;align-items:center;border-radius:.6em;padding:.6em .8em;font-weight:600}
+.fare{background:#fde7e4;color:#7d1a13;border:2px solid #b3261e}
+.rolig{background:#e4f3e8;color:#174a29;border:2px solid #256b3c}
+.fare .ikon,.rolig .ikon{font-size:1.7em}
+.boks{border-radius:.6em;padding:.65em .85em}
+.boks h3{display:flex;align-items:center;gap:.4em;font-size:1em;font-weight:800;margin-bottom:.35em}
+.boks:not(.ring) ul{display:grid;gap:.3em}
+.boks:not(.ring) li{padding-left:.95em;position:relative}
+.boks:not(.ring) li::before{content:"";position:absolute;left:.1em;top:.55em;width:.4em;height:.4em;border-radius:50%;background:currentColor;opacity:.65}
+.ikke li::before{border-radius:0!important;height:.18em!important;top:.65em!important;width:.55em!important}
+.numre{display:grid;gap:.4em}
+.nummer{display:flex;align-items:center;justify-content:space-between;gap:.8em}
+.hvem{min-width:0}.hvem small{display:block;font-size:.8em;line-height:1.25;opacity:.85}
+.nr{display:inline-flex;align-items:center;gap:.4em;font-weight:800;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums}
+.nr.tekst{white-space:normal;text-align:right;font-weight:700}
+.del h3{font-size:1em;font-weight:800;margin-bottom:.4em}
+.lamper{display:grid;gap:.3em}
+.lamper li{display:grid;grid-template-columns:1.2em 6.2em 1fr;gap:.5em;align-items:baseline}
+.lamper i{width:1em;height:1em;border-radius:50%;background:var(--l);border:2px solid #7a858f;align-self:center}
+.steder>div{display:grid;grid-template-columns:38% 1fr;gap:.8em;align-items:center}
+.steder dt{font-weight:800}
+a{color:inherit}
+`;
+  var PAPIR = `
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-text-size-adjust:100%}
+body{margin:0;color:#14191e;background:#fff;font-family:"Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.venstre,.hoejre{display:contents}
+.sidehop{font-weight:800;white-space:nowrap;text-decoration:underline;color:inherit}
+.ikke{background:#fdf0ee;color:#6d1a14;border-left:.4em solid #b3261e}
+.ring{border:2px solid #14191e}
+.viden{background:#eef2f5;color:#1f2b35}
+.et12{display:flex;align-items:center;gap:.7em;background:#b3261e;color:#fff;text-decoration:none;border-radius:.7em;padding:.7em .9em}
+.et12 .ikon{font-size:2em}.et12 b{display:block;font-weight:800;line-height:1.15}.et12 small{display:block;font-size:.86em;margin-top:.2em}
+.et12 .udfyld{font-size:.95em}
+.valg{display:flex;align-items:center;gap:.7em;text-decoration:none;color:#14191e;border:2px solid var(--f);border-radius:.7em;overflow:hidden;padding:0 .7em 0 0}
+.kikon{align-self:stretch;display:grid;place-items:center;background:var(--f);color:#fff;padding:0 .5em}.kikon .ikon{font-size:1.9em}
+.ktekst{flex:1;min-width:0;padding:.5em 0}.ktekst b{display:block;font-weight:800;line-height:1.12}.ktekst small{display:block;font-size:.72em;line-height:1.2;color:#3f4b56;margin-top:.15em}
+.kside{font-weight:800;color:var(--f)}
+.mini{display:flex;align-items:center;gap:.5em;text-decoration:none;font-weight:700;background:#eef2f5;border-radius:.6em;padding:.6em .8em}.mini span{flex:1}.mini i{font-style:normal;font-weight:800}
+.nummer{border-bottom:1.5px solid #cfd6dc;padding:.35em 0}.nummer:last-child{border-bottom:0}
+.nummer.haster .nr{background:#b3261e;color:#fff;border-radius:.5em;padding:.15em .6em}
+.nr.tom{border:1.5px dashed #a87900;background:#fff3c4;color:#3d2f00;border-radius:.35em;padding:.1em .6em;min-width:8em}
+.adresse{display:flex;gap:.6em;align-items:center;background:#fde7e4;border-radius:.6em;padding:.6em .8em}.adresse .ikon{font-size:1.8em;color:#b3261e}.adresse small{display:block;font-size:.75em}
+.steder>div{border-bottom:1.5px solid #cfd6dc}
+.fod{display:flex;justify-content:space-between;gap:1em;color:#52606c}
+.tilforside{display:inline-flex;align-items:center;gap:.35em;font-weight:700;color:#14191e}
+.skriv li{border-bottom:1.5px solid #8894a0}
+`;
+  var A4 = `
+@page{size:A4;margin:0}
+.ark{width:210mm;height:296.5mm;padding:12mm 13mm 9mm 17mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden;break-after:page;font-size:calc(14.6pt*var(--s,1));line-height:1.3}
+.ark:last-child{break-after:auto}
+.hoved{font-size:23pt}
+.hoved .sidetal{font-size:25pt}
+.fare,.rolig{font-size:1em}
+.trin{gap:3mm}.trin li>div{font-size:1.08em}
+.boks{font-size:.9em}
+.ring .nr{font-size:1.35em}
+.del+.del,.del{border-top:2px solid #cfd6dc;padding-top:3mm}
+.fod{margin-top:auto;font-size:9pt}
+.tilforside{display:none}
+.forside .top{padding:2mm 0 1mm}.over{font-size:15pt;font-weight:700;color:#52606c}
+h1{font-size:44pt;line-height:1;font-weight:800;letter-spacing:-.025em}
+.et12{font-size:15pt}
+.valgene{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm;flex:1}
+.valg{font-size:15.5pt;min-height:22mm}
+.kikon{width:17mm}
+.kside{font-size:20pt}
+.ekstra{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm}.mini{font-size:13.5pt}
+#numre .numre{font-size:.92em;gap:0}#numre .nr{font-size:1.18em}#numre .hvem small{font-size:.76em}
+.steder>div{padding:2.6mm 0}
+.steder{font-size:.95em}
+.indled{font-size:.95em}
+.skriv{font-size:.74em;columns:1}.skriv li{display:flex;gap:4mm;align-items:end;min-height:7.2mm;padding-bottom:.4mm;line-height:1.12}.skriv li span{max-width:66%}.skriv i{flex:1}
+`;
+  var MOBIL = `
+.ark{padding:14px 16px 26px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.35;scroll-margin-top:0}
+.hoved{font-size:24px}
+.fod{font-size:13px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.fod span{flex:none}
+.tilforside{width:100%;justify-content:center;font-size:18px;text-decoration:none;background:#14191e;color:#fff;border-radius:12px;padding:13px}
+.over{font-size:16px;font-weight:700;color:#52606c}
+h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
+.valgene{display:grid;gap:9px}.valg{font-size:19px;min-height:62px}.kikon{width:56px}.kside{font-size:19px}
+.ktekst small{font-size:.76em}
+.ekstra{display:grid;gap:9px}
+.nummer{flex-wrap:wrap;gap:4px 12px;padding:10px 0}
+.nr{font-size:22px;border:2px solid #14191e;border-radius:12px;padding:8px 14px}
+.nr.tekst{font-size:18px;border:0;padding:0;text-align:left}
+.nr.tom{font-size:16px;min-width:0;padding:4px 12px}
+.nummer.haster .nr{border-color:#b3261e;border-radius:12px;padding:8px 14px}
+.lamper li{grid-template-columns:1.2em 1fr}.lamper li span{grid-column:2}
+.steder>div{grid-template-columns:1fr;gap:3px;padding:11px 0}
+.skriv li{padding:9px 0}
+.del+.del,.del{border-top:2px solid #cfd6dc;padding-top:14px}
+`;
+  var htmlRamme = (titel, css, krop, script = "") => `<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no"><title>${esc(titel)}</title><style>${css}</style></head><body>${krop}${script}</body></html>`;
+  var PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=a.classList.contains('side')?1.16:1;a.style.setProperty('--s',s);while(a.scrollHeight>a.clientHeight+1&&s>.7){s-=.02;a.style.setProperty('--s',s.toFixed(2))}a.dataset.s=s.toFixed(2)}`;
+  var trykDokument = (c, { skrift = "" } = {}) => htmlRamme(c.titel || "Nødmappe", skrift + FAELLES + PAPIR + A4, alleSider(c, { form: "tryk" }), `<script>${PAS_IND}<\/script>`);
+  var telefonDokument = (c, { skrift = "", ekstraCss = "" } = {}) => htmlRamme(
+    c.titel || "Nødmappe",
+    `${skrift}${FAELLES}${PAPIR}${MOBIL}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`,
+    alleSider(c, { form: "telefon" })
+  );
+  function maerkatDokument(c, { skrift = "" } = {}) {
+    const tal = sidetal(c);
+    const m = liste(c.maerkater).flatMap((e) => Array.from({ length: Math.max(1, Math.min(12, e.antal || 1)) }, () => e));
+    const sider = [];
+    for (let i = 0; i < m.length; i += 12) sider.push(m.slice(i, i + 12));
+    const et = (e) => {
+      const s = liste(c.sider).find((q) => q.id === e.side);
+      return `<div class="mk" style="--f:${farve(s?.farve)}"><div class="mi">${ikon(s?.ikon || "sted")}</div><div class="mt"><small>${esc(e.sted)}</small><b>Se side ${tal[e.side]}</b><span>i nødmappen</span>${e.tekst ? `<em>${tekst(c, { form: "tryk" }, e.tekst)}</em>` : ""}</div></div>`;
+    };
+    return htmlRamme(
+      "Mærkater",
+      `${skrift}${FAELLES}${PAPIR}@page{size:A4;margin:0}
+.mark{width:210mm;height:296.5mm;padding:14mm 13mm;display:grid;grid-template-columns:92mm 92mm;grid-auto-rows:43mm;break-after:page}.mark:last-child{break-after:auto}
+.mk{border:.2mm dashed #a9b3bc;padding:1.8mm;display:flex}
+.mi{width:20mm;background:var(--f);color:#fff;display:grid;place-items:center;border-radius:3mm 0 0 3mm}.mi .ikon{font-size:12.5mm}
+.mt{flex:1;padding:2mm 3.5mm;display:flex;flex-direction:column;justify-content:center;line-height:1.12;border:.6mm solid var(--f);border-left:0;border-radius:0 3mm 3mm 0}.mt small{font-size:11pt;font-weight:700;color:#3f4b56}.mt b{font-size:22pt;font-weight:800;color:var(--f)}.mt span{font-size:12pt;font-weight:700}.mt em{font-style:normal;font-size:9.5pt;margin-top:1.2mm;line-height:1.2}`,
+      sider.map((s) => `<div class="mark">${s.map(et).join("")}</div>`).join("")
+    );
+  }
+
+  // eksempel/skabelon.json
+  var skabelon_default = {
+    titel: "Husets nødmappe",
+    undertitel: "Læg mappen et sted, alle kan finde i mørke.",
+    opdateret: "1. januar 2027",
+    adresse: "{{felt:adresse}}",
+    numre: [
+      {
+        id: "112",
+        navn: "Brand, ulykke, akut sygdom",
+        nummer: "112",
+        note: "Alarmcentralen",
+        haster: true
+      },
+      {
+        id: "politi",
+        navn: "Politiet, når det ikke haster",
+        nummer: "114"
+      },
+      {
+        id: "gift",
+        navn: "Giftlinjen",
+        nummer: "82 12 12 12",
+        note: "Åbent hele døgnet"
+      },
+      {
+        id: "voksen1",
+        navn: "Voksen 1",
+        felt: "voksen1"
+      },
+      {
+        id: "voksen2",
+        navn: "Voksen 2",
+        felt: "voksen2"
+      },
+      {
+        id: "nabo",
+        navn: "Nabo eller familie med nøgle",
+        felt: "nabo"
+      },
+      {
+        id: "elnet",
+        navn: "Elnettet: hele kvarteret er mørkt",
+        felt: "elnet"
+      },
+      {
+        id: "varmevaerk",
+        navn: "Varmen",
+        felt: "varmevaerk"
+      },
+      {
+        id: "alarmselskab",
+        navn: "Alarmselskabet",
+        felt: "alarmselskab"
+      },
+      {
+        id: "internetselskab",
+        navn: "Internettet",
+        felt: "internetselskab"
+      },
+      {
+        id: "vvs",
+        navn: "VVS'er",
+        felt: "vvs"
+      },
+      {
+        id: "elektriker",
+        navn: "Elektriker",
+        felt: "elektriker"
+      },
+      {
+        id: "vandvaerk",
+        navn: "Vandværk",
+        felt: "vandvaerk"
+      },
+      {
+        id: "laasesmed",
+        navn: "Låsesmed",
+        felt: "laasesmed"
+      },
+      {
+        id: "forsikring",
+        navn: "Forsikring",
+        felt: "forsikring"
+      }
+    ],
+    sider: [
+      {
+        id: "brand",
+        titel: "Røg eller brand",
+        kort: "Røg eller brand",
+        under: "Ring 112 først",
+        ikon: "brand",
+        farve: "roed",
+        fare: "Er du i tvivl, så gå ud, og ring 112.",
+        trin: [
+          "**Få alle ud.** Luk dørene efter jer, hvis I kan nå det.",
+          "**Ring 112**, når du er ude. Sig adressen: {{felt:adresse}}",
+          "**Mødes her:** {{felt:moedested}}",
+          "**Gå ikke ind igen.** Vent på brandvæsenet."
+        ],
+        ikke: [
+          "Hæld aldrig vand på brændende olie eller fedt. Læg låg på, og sluk for varmen.",
+          "Prøv kun selv at slukke en helt lille brand, og kun når du har fri vej ud."
+        ],
+        ring: [
+          "112"
+        ],
+        viden: [
+          "Brandslukker og brandtæppe: {{felt:brandslukker}}"
+        ]
+      },
+      {
+        id: "kulilte",
+        titel: "Kulilte",
+        kort: "Kulilte",
+        under: "Hovedpine, kvalme, svimmel",
+        ikon: "kulilte",
+        farve: "roed",
+        fare: "Har flere i huset ondt i hovedet, kvalme eller er svimle på samme tid? Gå ud nu.",
+        trin: [
+          "**Gå ud i frisk luft** med det samme. Tag alle med, også dyrene.",
+          "**Ring 112.** Sig: »Vi tror, det er kulilte«. Sig adressen: {{felt:adresse}}",
+          "**Gå ikke ind igen,** før brandvæsenet siger, at I må."
+        ],
+        ikke: [
+          "Bliv ikke inde for at lufte ud eller lede efter fejlen."
+        ],
+        ring: [
+          "112",
+          "gift"
+        ],
+        viden: [
+          "Kulilte kan hverken ses eller lugtes.",
+          "Alarm for kulilte: {{felt:kulilte}}"
+        ]
+      },
+      {
+        id: "vand",
+        titel: "Vandet løber",
+        kort: "Vandet løber",
+        under: "Læk, oversvømmelse",
+        ikon: "vand",
+        farve: "blaa",
+        fare: "Er der vand ved stikkontakter, lamper eller eltavlen? Rør det ikke. Gå væk, og ring til en elektriker.",
+        trin: [
+          "**Luk for vandet** til hele huset: {{felt:stophane}}",
+          "**Kommer det fra en maskine,** så luk også hanen ved den.",
+          "**Ring til en VVS'er.**",
+          "**Tag billeder** til forsikringen, og tør op."
+        ],
+        ikke: [
+          "Rør ikke rør med varmt vand. Vandet kan stå under tryk.",
+          "Skru ikke noget fra hinanden."
+        ],
+        ring: [
+          "vvs",
+          "vandvaerk",
+          "elektriker"
+        ],
+        viden: [
+          "Kommer der slet intet vand i hanerne, så ring til vandværket."
+        ]
+      },
+      {
+        id: "stroem",
+        titel: "Strømmen er gået",
+        kort: "Strømmen er gået",
+        under: "Alt er dødt i huset eller et rum",
+        ikon: "stroem",
+        farve: "gul",
+        fare: "Lugter tavlen brændt, eller er den varm? Rør den ikke. Gå ud, og ring 112.",
+        trin: [
+          "**Kig ud.** Er der også mørkt hos naboerne?",
+          "**Mørkt hos alle:** Ring til elnettet, og vent.",
+          "**Kun mørkt hos os:** Gå til eltavlen: {{felt:tavle}}. Er en kontakt slået fra, så slå den til **én gang**.",
+          "**Slår den fra igen,** så lad den være. Ring til en elektriker.",
+          "**Hold køleskab og fryser lukket.**"
+        ],
+        ikke: [
+          "Skru aldrig låget af tavlen. Det må kun en elektriker.",
+          "Slå ikke den samme kontakt til igen og igen."
+        ],
+        ring: [
+          "elnet",
+          "elektriker"
+        ],
+        viden: [
+          "Lommelygter: {{felt:lommelygte}}"
+        ]
+      },
+      {
+        id: "alarm",
+        titel: "Alarmen hyler",
+        kort: "Alarmen hyler",
+        under: "Falsk alarm eller indbrud",
+        ikon: "alarm",
+        farve: "orange",
+        fare: "Er der røg, så gå til {{side:brand}}. Er en dør eller rude brudt op, så gå ikke ind. Ring 112.",
+        trin: [
+          "**Slå alarmen fra.** Koden: {{felt:kode_sted}}",
+          "**Tag telefonen,** hvis alarmselskabet ringer.",
+          "**Hyler den stadig,** så ring til alarmselskabet."
+        ],
+        ikke: [
+          "Gå ikke rundt og led efter en indbrudstyv.",
+          "Rør ikke noget, hvis der har været indbrud. Politiet skal se det først."
+        ],
+        ring: [
+          "alarmselskab",
+          "politi"
+        ],
+        viden: []
+      },
+      {
+        id: "varme",
+        titel: "Koldt i huset eller intet varmt vand",
+        kort: "Koldt eller intet varmt vand",
+        under: "Radiatorer og varmt vand",
+        ikon: "varme",
+        farve: "orange",
+        trin: [
+          "**Er der strøm?** Ellers gå til {{side:stroem}}.",
+          "**Kun koldt i ét rum:** Luk vinduet, og drej termostaten på radiatoren op.",
+          "**Koldt i hele huset:** Find varmeanlægget: {{felt:varme_sted}}. Tag et billede af skærmen på det.",
+          "**Ring til dem, der står for varmen.** Ellers ring til en VVS'er."
+        ],
+        ikke: [
+          "Skru ikke på rør, ventiler eller tryk. Vandet kan være meget varmt.",
+          "Varm aldrig huset op med ovn, grill eller gasblus. Det kan give kulilte."
+        ],
+        ring: [
+          "varmevaerk",
+          "vvs"
+        ],
+        viden: []
+      },
+      {
+        id: "lys",
+        titel: "Lyset virker ikke",
+        kort: "Lyset virker ikke",
+        under: "En lampe, et rum, hele huset",
+        ikon: "lys",
+        farve: "gul",
+        dele: [
+          {
+            titel: "Én lampe",
+            trin: [
+              "Tryk på kontakten på væggen.",
+              "Har lampen et stik, så tag det ud i 10 sekunder. Hjælper det ikke, kan pæren være gået."
+            ]
+          },
+          {
+            titel: "Ét rum",
+            trin: [
+              "Er stikkontakterne også døde? Gå til {{side:stroem}}."
+            ]
+          },
+          {
+            titel: "Hele huset",
+            trin: [
+              "Er alt dødt? Gå til {{side:stroem}}. Er det kun lyset? Gå til {{side:ha}}."
+            ]
+          }
+        ],
+        ikke: [
+          "Skift ikke en pære, mens den er tændt eller varm.",
+          "Skil ikke lamper og kontakter ad."
+        ],
+        ring: [
+          "voksen1",
+          "elektriker"
+        ],
+        viden: [
+          "Lommelygter: {{felt:lommelygte}}"
+        ]
+      },
+      {
+        id: "doer",
+        titel: "Dør eller lås virker ikke",
+        kort: "Dør eller lås",
+        under: "Lukket ude eller lukket inde",
+        ikon: "doer",
+        farve: "lilla",
+        dele: [
+          {
+            titel: "Du står ude",
+            trin: [
+              "Prøv igen i ro og mag. Prøv også en anden dør.",
+              "Brug den ekstra nøgle: {{felt:noegle}}",
+              "Ring til naboen med nøgle. Ellers ring til en låsesmed."
+            ]
+          },
+          {
+            titel: "Du står inde",
+            trin: [
+              "Drej på låsen med hånden."
+            ]
+          }
+        ],
+        ikke: [
+          "Skru ikke låsen af døren.",
+          "Luk ikke døren bag dig, før du ved, at nøglen virker."
+        ],
+        ring: [
+          "voksen1",
+          "nabo",
+          "laasesmed"
+        ],
+        viden: [
+          "Er nogen lukket inde og i fare, så ring 112."
+        ]
+      },
+      {
+        id: "internet",
+        titel: "Internettet er væk",
+        kort: "Internettet er væk",
+        under: "Wifi, tv, telefon",
+        ikon: "internet",
+        farve: "blaa",
+        trin: [
+          "**Prøv to ting,** for eksempel telefon og tv. Er det kun den ene, så sluk og tænd den.",
+          "**Slå wifi fra på telefonen** imens, og brug telefonens eget net.",
+          "**Er det stadig væk?** {{felt:internet_genstart}}",
+          "**Ring til internetselskabet,** og spørg, om nettet er nede."
+        ],
+        ikke: [
+          "Tryk aldrig på en knap, hvor der står »Reset«. Så glemmer boksen alt."
+        ],
+        ring: [
+          "internetselskab",
+          "voksen1"
+        ],
+        viden: []
+      },
+      {
+        id: "ha",
+        titel: "Skærmen er død",
+        kort: "Skærmen er død",
+        under: "Home Assistant svarer ikke",
+        ikon: "skaerm",
+        farve: "graa",
+        rolig: "Home Assistant svarer ikke. Det er ikke farligt.",
+        trin: [
+          "**Lys:** Brug kontakterne på væggen.",
+          "**Døre:** Brug nøglen, eller drej på låsen indefra.",
+          "**Varme:** Drej på termostaten på radiatoren.",
+          "**Vent et kvarter.** Virker det stadig ikke: {{felt:ha_genstart}}"
+        ],
+        ikke: [
+          "Slet ikke appen på telefonen."
+        ],
+        ring: [
+          "voksen1"
+        ],
+        viden: [
+          "Skriv her, hvad der stadig virker hos jer, når Home Assistant er nede."
+        ]
+      },
+      {
+        id: "bil",
+        titel: "Bilen lader ikke",
+        kort: "Bilen lader ikke",
+        under: "Laderen ved huset",
+        ikon: "bil",
+        farve: "groen",
+        trin: [
+          "**Tjek stikket.** Sidder det helt inde i både bil og lader?",
+          "**Er der lys i laderen?** Ellers gå til {{side:stroem}}.",
+          "**Venter den på billig strøm?** Det er tit helt normalt.",
+          "**Haster det?** {{felt:lad_nu}}"
+        ],
+        ikke: [
+          "Brug ikke laderen, hvis kabel eller stik er varmt, lugter eller er gået i stykker.",
+          "Lad ikke bilen med en forlængerledning."
+        ],
+        ring: [
+          "voksen1",
+          "elektriker"
+        ],
+        viden: [
+          "Ryger det fra bil eller lader, så gå langt væk, og ring 112."
+        ]
+      },
+      {
+        id: "ventilation",
+        titel: "Ventilationen",
+        kort: "Ventilationen",
+        under: "Larm, lugt eller stille",
+        ikon: "ventilation",
+        farve: "tyrkis",
+        rolig: "Det haster sjældent. Åbn vinduerne 10 minutter morgen og aften, til den virker igen.",
+        trin: [
+          "**Kommer der røg?** Gå til {{side:brand}}.",
+          "**Er den helt stille?** Se, om strømmen er gået: {{side:stroem}}.",
+          "**Larmer den meget, eller lugter den brændt?** Sluk den: {{felt:ventilation_sluk}}"
+        ],
+        ikke: [
+          "Åbn ikke anlægget, mens det kører."
+        ],
+        ring: [
+          "voksen1"
+        ],
+        viden: []
+      }
+    ],
+    felter: {
+      adresse: {
+        navn: "Jeres adresse med postnummer og by",
+        vigtig: true,
+        svar: ""
+      },
+      stophane: {
+        navn: "Hvor lukker man for vandet til hele huset?",
+        sted: "Hovedhanen til vandet",
+        vigtig: true,
+        svar: ""
+      },
+      tavle: {
+        navn: "Hvor sidder eltavlen?",
+        sted: "Eltavlen",
+        vigtig: true,
+        svar: ""
+      },
+      voksen1: {
+        navn: "Voksen 1: navn og mobilnummer",
+        vigtig: true,
+        svar: ""
+      },
+      voksen2: {
+        navn: "Voksen 2: navn og mobilnummer",
+        vigtig: true,
+        svar: ""
+      },
+      nabo: {
+        navn: "Nabo eller familie med nøgle: navn og nummer",
+        vigtig: true,
+        svar: ""
+      },
+      noegle: {
+        navn: "Hvor ligger den ekstra nøgle?",
+        sted: "Ekstra nøgle",
+        vigtig: true,
+        svar: ""
+      },
+      kode_sted: {
+        navn: "Hvor ligger koden til alarmen? (ikke selve koden)",
+        sted: "Koden til alarmen",
+        kode: true,
+        vigtig: true,
+        svar: ""
+      },
+      vvs: {
+        navn: "VVS'er: navn og nummer",
+        vigtig: true,
+        svar: ""
+      },
+      elektriker: {
+        navn: "Elektriker: navn og nummer",
+        vigtig: true,
+        svar: ""
+      },
+      moedested: {
+        navn: "Hvor mødes I, hvis det brænder?",
+        sted: "Mødested ved brand",
+        vigtig: true,
+        svar: ""
+      },
+      brandslukker: {
+        navn: "Hvor er brandslukker og brandtæppe?",
+        sted: "Brandslukker og brandtæppe",
+        vigtig: true,
+        svar: ""
+      },
+      kulilte: {
+        navn: "Har huset en alarm for kulilte, og hvor sidder den?",
+        sted: "Alarm for kulilte",
+        vigtig: true,
+        svar: ""
+      },
+      varme_sted: {
+        navn: "Hvor står varmeanlægget?",
+        sted: "Varmeanlægget",
+        svar: ""
+      },
+      ventilation_sluk: {
+        navn: "Hvor er ventilationsanlægget, og hvordan slukker man det?",
+        sted: "Ventilationsanlægget",
+        svar: ""
+      },
+      lommelygte: {
+        navn: "Hvor ligger lommelygterne?",
+        sted: "Lommelygter",
+        svar: ""
+      },
+      internet_genstart: {
+        navn: "Hvordan genstarter man internettet?",
+        sted: "Boksen til internettet",
+        svar: ""
+      },
+      ha_genstart: {
+        navn: "Hvordan genstarter man Home Assistant, og må andre gøre det?",
+        svar: ""
+      },
+      elnet: {
+        navn: "Elnetselskab: navn og nummer til strømafbrydelser",
+        svar: ""
+      },
+      varmevaerk: {
+        navn: "Varmeværk eller varmeservice: navn og nummer",
+        svar: ""
+      },
+      alarmselskab: {
+        navn: "Alarmselskab: navn og nummer",
+        svar: ""
+      },
+      internetselskab: {
+        navn: "Internetselskab: navn og nummer",
+        svar: ""
+      },
+      vandvaerk: {
+        navn: "Vandværk: navn og nummer",
+        svar: ""
+      },
+      laasesmed: {
+        navn: "Låsesmed: navn og nummer",
+        svar: ""
+      },
+      lad_nu: {
+        navn: "Hvordan får man bilen til at lade med det samme?",
+        svar: ""
+      },
+      forsikring: {
+        navn: "Forsikring: selskab og nummer",
+        svar: ""
+      }
+    },
+    maerkater: [
+      {
+        sted: "Eltavlen",
+        side: "stroem",
+        tekst: "Slå kun en kontakt til én gang."
+      },
+      {
+        sted: "Hovedhanen til vandet",
+        side: "vand",
+        tekst: "Her lukker man for vandet."
+      },
+      {
+        sted: "Varmeanlægget",
+        side: "varme",
+        tekst: "Skru ikke på noget selv."
+      },
+      {
+        sted: "Teknikskabet",
+        side: "internet",
+        tekst: "Tryk aldrig på »Reset«."
+      },
+      {
+        sted: "Serveren",
+        side: "ha"
+      },
+      {
+        sted: "Ventilationen",
+        side: "ventilation"
+      },
+      {
+        sted: "Laderen til bilen",
+        side: "bil"
+      },
+      {
+        sted: "Alarmens panel",
+        side: "alarm"
+      }
+    ]
+  };
+
+  // src/kort.js
+  var VERSION = "0.1.0";
+  var TYPE = "custom:husets-noedmappe";
+  var netopGemt = 0;
+  var GEMT = "Gemt. Husk at gemme på telefonen og printe igen.";
+  var kopi = (o) => JSON.parse(JSON.stringify(o));
+  var MAANEDER = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+  var iDag = () => {
+    const d = /* @__PURE__ */ new Date();
+    return `${d.getDate()}. ${MAANEDER[d.getMonth()]} ${d.getFullYear()}`;
+  };
+  var KORT_CSS = `
+:host{display:block;--roed:#b3261e}
+${FAELLES}
+.flade{container-type:inline-size;color:var(--primary-text-color,#14191e);font-family:var(--ha-font-family-body,var(--paper-font-body1_-_font-family,Roboto,-apple-system,"Segoe UI",Arial,sans-serif));font-size:18px;line-height:1.38;padding:14px;max-width:1240px;margin:0 auto;box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;text-align:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--primary-color,#1557a0);outline-offset:2px}
+.bjaelke{display:flex;gap:10px;margin-bottom:14px}
+.bjaelke>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:14px;font-weight:700;padding:0 18px}
+.bjaelke .tilbage{flex:1;background:var(--secondary-background-color,#eef2f5);justify-content:flex-start}
+.bjaelke .ring112{background:var(--roed);color:#fff;text-decoration:none}
+.ark{display:grid;gap:16px}
+.hoved{font-size:clamp(23px,5cqi,32px);padding:.5em .65em;border-radius:14px}.sidetal{display:none}
+.over{font-size:16px;font-weight:700;color:var(--secondary-text-color,#52606c)}
+h1{font-size:clamp(34px,8.5cqi,52px);line-height:1.04;font-weight:800;letter-spacing:-.02em}
+.et12{display:flex;align-items:center;gap:14px;background:var(--roed);color:#fff;text-decoration:none;border-radius:16px;padding:15px 18px}
+.et12 .ikon{font-size:34px}.et12 b{display:block;font-size:20px;line-height:1.2}.et12 small{display:block;font-size:16px;margin-top:3px}
+.valgene{display:grid;gap:11px;grid-template-columns:1fr}
+.valg{display:flex;align-items:center;gap:15px;width:100%;min-height:76px;border-radius:16px;background:var(--ha-card-background,var(--card-background-color,#fff));border:1px solid var(--divider-color,#cfd6dc);overflow:hidden;padding-right:12px;transition:transform .12s ease}
+.valg:active{transform:scale(.985)}
+.kikon{align-self:stretch;width:66px;flex:none;display:grid;place-items:center;background:var(--f);color:#fff}.kikon .ikon{font-size:34px}
+.ktekst{flex:1;min-width:0;padding:10px 0}.ktekst b{display:block;font-size:20px;line-height:1.2}.ktekst small{display:block;font-size:15.5px;line-height:1.25;color:var(--secondary-text-color,#52606c);margin-top:2px}
+.kside .ikon{font-size:28px;color:var(--secondary-text-color,#52606c)}
+.ekstra{display:grid;gap:11px;grid-template-columns:1fr}
+.mini{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border-radius:14px;padding:0 16px;font-weight:700;background:var(--secondary-background-color,#eef2f5)}.mini .ikon{font-size:24px}
+.mini.hent{background:none;border:1px solid var(--divider-color,#cfd6dc)}
+.mini small{display:block;font-weight:500;color:var(--secondary-text-color)}
+.sidehop{font-weight:800;text-decoration:underline;white-space:nowrap}
+.venstre,.hoejre{display:grid;gap:16px;align-content:start;min-width:0}
+.venstre .trin{font-size:20px;gap:14px}
+.del{border-top:1px solid var(--divider-color,#cfd6dc);padding-top:14px}.del:first-child{border:0;padding:0}.del h3{font-size:21px}
+.lamper{font-size:18px;gap:14px}.lamper li{grid-template-columns:1.2em 1fr;row-gap:2px}.lamper span{grid-column:2}
+.boks{padding:14px 16px;border-radius:14px;background:var(--ha-card-background,var(--card-background-color,#fff));border:1px solid var(--divider-color,#cfd6dc)}
+.ikke{border-left:7px solid var(--roed)}.ikke h3 .ikon{color:var(--roed)}
+.ring{border:2px solid var(--primary-text-color,#14191e)}
+.fare{background:#fde7e4;color:#7d1a13}.rolig{background:#e4f3e8;color:#174a29}
+.nummer{flex-wrap:wrap;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--divider-color,#cfd6dc)}.nummer:last-child{border:0}
+.hvem small{font-size:15px;color:var(--secondary-text-color,#52606c);opacity:1}
+.nr{font-size:21px;border:2px solid currentColor;border-radius:12px;padding:8px 14px;min-height:48px}
+.nr.tekst{border:0;padding:0;min-height:0;font-size:18px;text-align:left}
+.nr.tom{font-size:16px;border:1.5px dashed #a87900;background:#fff3c4;color:#3d2f00;min-height:0;padding:4px 12px}
+.haster .nr{background:var(--roed);border-color:var(--roed);color:#fff}
+#numre .numre,.steder{background:var(--ha-card-background,var(--card-background-color,#fff));border:1px solid var(--divider-color,#cfd6dc);border-radius:14px;padding:4px 16px;display:grid;gap:0 32px}
+.adresse{display:flex;gap:12px;align-items:center;background:#fde7e4;color:#5c140e;border-radius:14px;padding:13px 16px}.adresse .ikon{font-size:30px;color:var(--roed)}.adresse small{display:block;font-size:15px}.adresse b{font-size:20px}
+.steder>div{padding:12px 0;border-bottom:1px solid var(--divider-color,#cfd6dc);grid-template-columns:1fr;gap:4px}
+.steder dd,.trin li>div,.viden li,.boks li{padding-right:.45em;min-width:0;overflow-wrap:anywhere}
+.indled{color:var(--secondary-text-color,#52606c)}
+.felt{display:grid;gap:7px;align-content:start}.felt label{font-weight:700}.felt small{color:var(--secondary-text-color,#52606c);font-size:15px}
+textarea{width:100%;font:inherit;color:var(--primary-text-color,#14191e);background:var(--ha-card-background,var(--card-background-color,#fff));border:2px solid var(--divider-color,#aab4bd);border-radius:12px;padding:11px 13px;resize:vertical;min-height:52px;line-height:1.35}
+.felt.fejl textarea{border-color:var(--roed)}.felt .advar{color:#7d1a13;background:#fde7e4;border-radius:10px;padding:8px 12px;font-weight:600}
+.gruppe{display:grid;gap:18px;grid-template-columns:1fr}
+.gem{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--primary-background-color,#fff);padding:12px 0 14px}
+.knap{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:14px;background:#1557a0;color:#fff;font-weight:800;font-size:19px}
+.knap.lys{background:var(--secondary-background-color,#eef2f5);color:inherit}.knap[disabled]{opacity:.5;cursor:default}
+.besked{font-weight:600}
+h3.afsnit{font-size:22px;margin-top:6px}
+.vej{display:grid;gap:10px;padding-left:1.3em;list-style:decimal}
+.advarsel{background:#fff3c4;color:#3d2f00;border-radius:14px;padding:12px 16px;font-weight:600}
+.papir{display:none}
+@container (min-width:640px){.valgene{grid-template-columns:1fr 1fr}.ekstra{grid-template-columns:1fr 1fr}.gruppe{grid-template-columns:1fr 1fr}.steder>div{grid-template-columns:38% 1fr}.lamper li{grid-template-columns:1.2em 8.5em 1fr}.lamper span{grid-column:auto}}
+@container (min-width:980px){.valgene{grid-template-columns:1fr 1fr 1fr}.valg{min-height:92px}.side{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 26px}.side>.hoved,.side>.fare,.side>.rolig{grid-column:1/-1}.venstre .trin{font-size:22px}#numre .numre{grid-template-columns:1fr 1fr}#numre .nummer{border-bottom:1px solid var(--divider-color,#cfd6dc)}}
+@media (prefers-reduced-motion:reduce){.valg{transition:none}}
+`;
+  function findKort(knude, fundet = []) {
+    if (Array.isArray(knude)) knude.forEach((k) => findKort(k, fundet));
+    else if (knude && typeof knude === "object") {
+      if (knude.type === TYPE) fundet.push(knude);
+      else Object.values(knude).forEach((v) => findKort(v, fundet));
+    }
+    return fundet;
+  }
+  var HusetsNoedmappe = class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this._side = "forside";
+      this._kladde = {};
+      this._besked = "";
+      this.shadowRoot.addEventListener("click", (e) => this._klik(e));
+      this.shadowRoot.addEventListener("input", (e) => this._skriv(e));
+      this._tilbage = () => {
+        this._side = this._fraAdresse();
+        this._tegn(true);
+      };
+    }
+    static getStubConfig() {
+      return { indhold: kopi(skabelon_default) };
+    }
+    static getConfigElement() {
+      return document.createElement("husets-noedmappe-editor");
+    }
+    getCardSize() {
+      return 12;
+    }
+    getGridOptions() {
+      return { columns: "full" };
+    }
+    setConfig(config) {
+      if (!config) throw new Error("Kortet mangler opsætning.");
+      const c = kopi(config.indhold || skabelon_default);
+      const fejl = tjek(c);
+      if (fejl.length) throw new Error("Nødmappen har fejl: " + fejl.join(" "));
+      this._raa = kopi(config);
+      this._c = c;
+      if (this.isConnected) this._tegn();
+    }
+    set hass(h) {
+      const foer = this._admin;
+      this._hass = h;
+      this._admin = Boolean(h?.user?.is_admin);
+      if (foer !== this._admin && this._c) this._tegn();
+    }
+    connectedCallback() {
+      window.addEventListener("popstate", this._tilbage);
+      this._side = this._fraAdresse();
+      if (Date.now() - netopGemt < 8e3) this._besked = GEMT;
+      if (this._c) this._tegn();
+    }
+    disconnectedCallback() {
+      window.removeEventListener("popstate", this._tilbage);
+    }
+    _fraAdresse() {
+      const id = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+      return this._findes(id) ? id : "forside";
+    }
+    _findes(id) {
+      return ["forside", "numre", "steder", "udfyld", "hent"].includes(id) || (this._c?.sider || []).some((s) => s.id === id);
+    }
+    _gaaTil(id) {
+      if (!this._findes(id) || id === this._side) return;
+      this._side = id;
+      this._besked = "";
+      const adresse = window.location.pathname + window.location.search + (id === "forside" ? "" : `#${id}`);
+      window.history.pushState({ noedmappe: id }, "", adresse);
+      this._tegn(true);
+    }
+    _tegn(top) {
+      const c = this._c;
+      if (!c) return;
+      const x = { form: "kort" };
+      const s = this._side;
+      const indhold = s === "forside" ? forsideHtml(c, x) + this._ekstra() : s === "numre" ? numreHtml(c, x) : s === "steder" ? stederHtml(c, x) : s === "udfyld" ? this._udfyld() : s === "hent" ? this._hent() : sideHtml(c, x, s);
+      const bjaelke = s === "forside" ? "" : `<div class="bjaelke"><button type="button" class="tilbage" data-side="forside">${ikon("tilbage")}<span>Hvad er der galt?</span></button><a class="ring112" href="tel:112">${ikon("telefon")}112</a></div>`;
+      this.shadowRoot.innerHTML = `<style>${KORT_CSS}</style><div class="flade">${bjaelke}${indhold}</div>`;
+      if (top) this.scrollIntoView?.({ block: "start" });
+    }
+    _ekstra() {
+      const n = mangler(this._c).length;
+      const udfyld = this._admin ? `<button type="button" class="mini hent" data-side="udfyld">${ikon(n ? "blyant" : "flueben")}<span>${n ? `Skriv det, der mangler<small>${n} ting endnu</small>` : "Ret svarene<small>Alt er udfyldt</small>"}</span></button>` : "";
+      return `<div class="ekstra" style="margin-top:12px">${udfyld}<button type="button" class="mini hent" data-side="hent">${ikon("mobil")}<span>Til telefon og papir<small>Virker, når nettet er nede</small></span></button></div>`;
+    }
+    _udfyld() {
+      const c = this._c;
+      if (!this._admin) return '<section class="ark"><p class="advarsel">Kun en administrator i Home Assistant kan rette svarene.</p></section>';
+      const alle = Object.entries(c.felter || {});
+      const felt = ([id, f]) => {
+        const v = this._kladde[id] ?? svar(c, id);
+        const kode = lignerKode(f, v);
+        return `<div class="felt${kode ? " fejl" : ""}" data-ramme="${esc(id)}"><label for="f-${esc(id)}">${esc(f.navn)}</label>
+        <textarea id="f-${esc(id)}" data-felt="${esc(id)}" rows="1" maxlength="400" autocomplete="off">${esc(v)}</textarea>
+        <p class="advar" ${kode ? "" : "hidden"}>Det ligner en kode. Skriv kun, hvor koden ligger.</p></div>`;
+      };
+      const blok = (titel, l) => l.length ? `<h3 class="afsnit">${titel}</h3><div class="gruppe">${l.map(felt).join("")}</div>` : "";
+      const tom = (e) => !svar(c, e[0]);
+      return `<section class="ark"><header class="hoved" style="--f:${FARVER.graa}">${ikon("blyant")}<h2>Skriv det, der mangler</h2></header>
+      <p class="indled">Skriv kort, så en gæst kan forstå det. Skriv aldrig selve koderne, kun hvor de ligger.</p>
+      ${blok("Vigtigst", alle.filter((e) => tom(e) && e[1].vigtig))}${blok("Når du har tid", alle.filter((e) => tom(e) && !e[1].vigtig))}${blok("Allerede skrevet", alle.filter((e) => !tom(e)))}
+      <div class="gem"><button type="button" class="knap" data-gem>${ikon("flueben")}Gem</button><span class="besked" role="status">${esc(this._besked)}</span></div></section>`;
+    }
+    _hent() {
+      return `<section class="ark"><header class="hoved" style="--f:${FARVER.blaa}">${ikon("mobil")}<h2>Til telefon og papir</h2></header>
+      <p class="advarsel">Denne side virker kun, når Home Assistant kører. Gem derfor mappen på telefonen, og hav den også på papir.</p>
+      <h3 class="afsnit">På iPhone</h3>
+      <ol class="vej"><li>Åbn denne side i <b>Safari</b>, og tryk på <b>Gem på telefonen</b> herunder.</li>
+        <li>Vælg <b>Gem i Arkiver</b>. Bliver du ikke spurgt, ligger filen i appen Arkiver under Overførsler.</li>
+        <li>Vælg <b>På min iPhone</b>. Vælg ikke iCloud Drive, for den kan kræve internet.</li>
+        <li>Prøv den: Slå flytilstand til, og åbn filen i appen <b>Arkiver</b>.</li></ol>
+      <h3 class="afsnit">På papir</h3>
+      <p>Tryk på <b>Print mappen</b> på en computer. Vælg A4, farver og ingen margener. Mærkaterne kan klippes ud og sættes op ved tavle, vand og teknik.</p>
+      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon("mobil")}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon("print")}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon("print")}Print mærkater</button><span class="besked" role="status">${esc(this._besked)}</span></div>
+      <p class="indled">Har du rettet noget, så gem og print igen. Den gamle kopi retter ikke sig selv.</p></section>`;
+    }
+    _sig(t) {
+      this._besked = t;
+      const el = this.shadowRoot.querySelector(".besked");
+      if (el) el.textContent = t;
+    }
+    _skriv(e) {
+      const id = e.target?.dataset?.felt;
+      if (!id) return;
+      this._kladde[id] = e.target.value;
+      const kode = lignerKode(this._c.felter[id], e.target.value);
+      const ramme = e.target.closest("[data-ramme]");
+      ramme.classList.toggle("fejl", kode);
+      ramme.querySelector(".advar").hidden = !kode;
+      if (this._besked) this._sig("");
+    }
+    _klik(e) {
+      const knap = e.composedPath().find((n) => n instanceof HTMLElement && (n.dataset?.side || n.dataset?.hent || n.hasAttribute?.("data-gem")));
+      if (!knap) return;
+      if (knap.dataset.side) this._gaaTil(knap.dataset.side);
+      else if (knap.dataset.hent) this._lav(knap.dataset.hent);
+      else this._gem(knap);
+    }
+    async _gem(knap) {
+      const nye = Object.entries(this._kladde).map(([id, v]) => [id, String(v).trim()]).filter(([id, v]) => this._c.felter[id] && v !== svar(this._c, id));
+      if (!nye.length) {
+        this._sig("Der er ikke noget nyt at gemme.");
+        return;
+      }
+      if (nye.some(([id, v]) => lignerKode(this._c.felter[id], v))) {
+        this._sig("Fjern koden først. Skriv kun, hvor den ligger.");
+        return;
+      }
+      knap.disabled = true;
+      this._sig("Gemmer …");
+      try {
+        const del = window.location.pathname.split("/")[1] || "lovelace";
+        const url_path = del === "lovelace" ? null : del;
+        const hele = kopi(await this._hass.callWS({ type: "lovelace/config", url_path, force: true }));
+        const kort = findKort(hele);
+        const mit = kort.length === 1 ? kort[0] : kort.find((k) => JSON.stringify(k) === JSON.stringify(this._raa));
+        if (!mit) throw new Error("fandt ikke kortet");
+        if (!mit.indhold) mit.indhold = kopi(skabelon_default);
+        nye.forEach(([id, v]) => {
+          if (mit.indhold.felter?.[id]) mit.indhold.felter[id].svar = v;
+        });
+        mit.indhold.opdateret = iDag();
+        await this._hass.callWS({ type: "lovelace/config/save", url_path, config: hele });
+        this._raa = kopi(mit);
+        this._c = kopi(mit.indhold);
+        nye.forEach(([id]) => delete this._kladde[id]);
+        netopGemt = Date.now();
+        this._besked = GEMT;
+        this._tegn();
+      } catch (err) {
+        console.warn("husets-noedmappe: kunne ikke gemme", err);
+        knap.disabled = false;
+        this._sig("Det kunne ikke gemmes. Genindlæs siden, og prøv igen. Det, du har skrevet, står her stadig.");
+      }
+    }
+    async _lav(hvad) {
+      if (hvad !== "telefon") {
+        this._print(hvad === "print" ? trykDokument(this._c) : maerkatDokument(this._c));
+        return;
+      }
+      const fil = new File([telefonDokument(this._c)], "noedmappe.html", { type: "text/html" });
+      try {
+        if (navigator.canShare?.({ files: [fil] }) && window.matchMedia("(pointer:coarse)").matches) {
+          await navigator.share({ files: [fil], title: this._c.titel || "Nødmappe" });
+          this._sig("Prøv nu at åbne filen med flytilstand slået til.");
+          return;
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(fil);
+      a.download = fil.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+      this._sig("Filen »noedmappe.html« er hentet. Skete der ikke noget, så åbn siden i Safari i stedet for appen.");
+    }
+    _print(html) {
+      document.getElementById("noedmappe-print")?.remove();
+      const f = document.createElement("iframe");
+      f.id = "noedmappe-print";
+      f.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0";
+      f.addEventListener("load", () => {
+        try {
+          f.contentWindow.focus();
+          f.contentWindow.print();
+          this._sig("Skete der ikke noget, så åbn siden på en computer.");
+        } catch (err) {
+          this._sig("Det kan ikke printes herfra. Åbn siden på en computer.");
+        }
+      }, { once: true });
+      f.srcdoc = html;
+      document.body.appendChild(f);
+    }
+  };
+  var HusetsNoedmappeEditor = class extends HTMLElement {
+    setConfig(config) {
+      const ny = kopi(config);
+      if (!ny.indhold) ny.indhold = kopi(skabelon_default);
+      if (this._k && JSON.stringify(this._k) === JSON.stringify(ny)) return;
+      this._k = ny;
+      this._tegn();
+    }
+    set hass(h) {
+      this._hass = h;
+    }
+    _tegn() {
+      const c = this._k.indhold;
+      const r = this.shadowRoot || this.attachShadow({ mode: "open" });
+      const o = (sti, navn, vaerdi, raekker) => `<label>${navn}<textarea data-sti="${sti}" rows="${raekker}">${esc(vaerdi)}</textarea></label>`;
+      r.innerHTML = `<style>:host{display:block}label{display:grid;gap:4px;font-weight:600;margin:10px 0}textarea{font:inherit;font-weight:400;padding:9px;border:1px solid var(--divider-color,#aab4bd);border-radius:8px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#111);resize:vertical}details{border:1px solid var(--divider-color,#cfd6dc);border-radius:10px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700;padding:6px 0}p{color:var(--secondary-text-color,#555)}</style>
+      <p>Svar på det gule »Udfyld« skrives på selve siden under »Skriv det, der mangler«. Her kan du rette teksterne. Skriv ét punkt på hver linje. Lad det, der står i {{ }}, være.</p>
+      ${o("titel", "Navn på mappen", c.titel, 1)}${o("adresse", "Jeres adresse", c.adresse, 1)}
+      ${c.sider.map((s, i) => `<details><summary>${esc(s.titel)}</summary>${o(`sider.${i}.titel`, "Overskrift", s.titel, 1)}${"fare" in s ? o(`sider.${i}.fare`, "Rød advarsel", s.fare, 2) : ""}
+        ${(s.dele || []).map((d, j) => o(`sider.${i}.dele.${j}.trin`, `Trin: ${esc(d.titel)}`, d.trin.join("\n"), d.trin.length + 1)).join("")}
+        ${s.trin ? o(`sider.${i}.trin`, "Trin", s.trin.join("\n"), s.trin.length + 1) : ""}
+        ${o(`sider.${i}.ikke`, "Lad være med det her", (s.ikke || []).join("\n"), 3)}${o(`sider.${i}.viden`, "Godt at vide", (s.viden || []).join("\n"), 4)}</details>`).join("")}`;
+      if (!this._lytter) {
+        this._lytter = true;
+        r.addEventListener("change", (e) => this._ret(e));
+      }
+    }
+    _ret(e) {
+      const sti = e.target?.dataset?.sti;
+      if (!sti) return;
+      const dele = sti.split(".");
+      const sidste = dele.pop();
+      const ny = kopi(this._k);
+      const maal = dele.reduce((o, k) => o[k], ny.indhold);
+      const t = e.target.value;
+      maal[sidste] = ["trin", "ikke", "viden"].includes(sidste) ? t.split("\n").map((l) => l.trim()).filter(Boolean) : t.trim();
+      const fejl = tjek(ny.indhold);
+      e.target.setCustomValidity(fejl.join(" "));
+      if (fejl.length) {
+        e.target.reportValidity();
+        return;
+      }
+      ny.indhold.opdateret = iDag();
+      this._k = ny;
+      this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: kopi(ny) }, bubbles: true, composed: true }));
+    }
+  };
+  if (!customElements.get("husets-noedmappe")) customElements.define("husets-noedmappe", HusetsNoedmappe);
+  if (!customElements.get("husets-noedmappe-editor")) customElements.define("husets-noedmappe-editor", HusetsNoedmappeEditor);
+  window.customCards = window.customCards || [];
+  if (!window.customCards.some((k) => k.type === "husets-noedmappe")) {
+    window.customCards.push({ type: "husets-noedmappe", name: "Husets nødmappe", description: "Hvad gør vi, når noget i huset svigter? Til skærm, telefon og papir.", preview: false });
+  }
+  console.info(`%c Husets nødmappe %c ${VERSION} `, "background:#b3261e;color:#fff;border-radius:3px 0 0 3px", "background:#14191e;color:#fff;border-radius:0 3px 3px 0");
+})();

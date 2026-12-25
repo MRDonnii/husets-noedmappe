@@ -1,0 +1,575 @@
+{
+ "titel": "Husets nødmappe",
+ "undertitel": "Læg mappen et sted, alle kan finde i mørke.",
+ "opdateret": "1. januar 2027",
+ "adresse": "{{felt:adresse}}",
+ "numre": [
+  {
+   "id": "112",
+   "navn": "Brand, ulykke, akut sygdom",
+   "nummer": "112",
+   "note": "Alarmcentralen",
+   "haster": true
+  },
+  {
+   "id": "politi",
+   "navn": "Politiet, når det ikke haster",
+   "nummer": "114"
+  },
+  {
+   "id": "gift",
+   "navn": "Giftlinjen",
+   "nummer": "82 12 12 12",
+   "note": "Åbent hele døgnet"
+  },
+  {
+   "id": "voksen1",
+   "navn": "Voksen 1",
+   "felt": "voksen1"
+  },
+  {
+   "id": "voksen2",
+   "navn": "Voksen 2",
+   "felt": "voksen2"
+  },
+  {
+   "id": "nabo",
+   "navn": "Nabo eller familie med nøgle",
+   "felt": "nabo"
+  },
+  {
+   "id": "elnet",
+   "navn": "Elnettet: hele kvarteret er mørkt",
+   "felt": "elnet"
+  },
+  {
+   "id": "varmevaerk",
+   "navn": "Varmen",
+   "felt": "varmevaerk"
+  },
+  {
+   "id": "alarmselskab",
+   "navn": "Alarmselskabet",
+   "felt": "alarmselskab"
+  },
+  {
+   "id": "internetselskab",
+   "navn": "Internettet",
+   "felt": "internetselskab"
+  },
+  {
+   "id": "vvs",
+   "navn": "VVS'er",
+   "felt": "vvs"
+  },
+  {
+   "id": "elektriker",
+   "navn": "Elektriker",
+   "felt": "elektriker"
+  },
+  {
+   "id": "vandvaerk",
+   "navn": "Vandværk",
+   "felt": "vandvaerk"
+  },
+  {
+   "id": "laasesmed",
+   "navn": "Låsesmed",
+   "felt": "laasesmed"
+  },
+  {
+   "id": "forsikring",
+   "navn": "Forsikring",
+   "felt": "forsikring"
+  }
+ ],
+ "sider": [
+  {
+   "id": "brand",
+   "titel": "Røg eller brand",
+   "kort": "Røg eller brand",
+   "under": "Ring 112 først",
+   "ikon": "brand",
+   "farve": "roed",
+   "fare": "Er du i tvivl, så gå ud, og ring 112.",
+   "trin": [
+    "**Få alle ud.** Luk dørene efter jer, hvis I kan nå det.",
+    "**Ring 112**, når du er ude. Sig adressen: {{felt:adresse}}",
+    "**Mødes her:** {{felt:moedested}}",
+    "**Gå ikke ind igen.** Vent på brandvæsenet."
+   ],
+   "ikke": [
+    "Hæld aldrig vand på brændende olie eller fedt. Læg låg på, og sluk for varmen.",
+    "Prøv kun selv at slukke en helt lille brand, og kun når du har fri vej ud."
+   ],
+   "ring": [
+    "112"
+   ],
+   "viden": [
+    "Brandslukker og brandtæppe: {{felt:brandslukker}}"
+   ]
+  },
+  {
+   "id": "kulilte",
+   "titel": "Kulilte",
+   "kort": "Kulilte",
+   "under": "Hovedpine, kvalme, svimmel",
+   "ikon": "kulilte",
+   "farve": "roed",
+   "fare": "Har flere i huset ondt i hovedet, kvalme eller er svimle på samme tid? Gå ud nu.",
+   "trin": [
+    "**Gå ud i frisk luft** med det samme. Tag alle med, også dyrene.",
+    "**Ring 112.** Sig: »Vi tror, det er kulilte«. Sig adressen: {{felt:adresse}}",
+    "**Gå ikke ind igen,** før brandvæsenet siger, at I må."
+   ],
+   "ikke": [
+    "Bliv ikke inde for at lufte ud eller lede efter fejlen."
+   ],
+   "ring": [
+    "112",
+    "gift"
+   ],
+   "viden": [
+    "Kulilte kan hverken ses eller lugtes.",
+    "Alarm for kulilte: {{felt:kulilte}}"
+   ]
+  },
+  {
+   "id": "vand",
+   "titel": "Vandet løber",
+   "kort": "Vandet løber",
+   "under": "Læk, oversvømmelse",
+   "ikon": "vand",
+   "farve": "blaa",
+   "fare": "Er der vand ved stikkontakter, lamper eller eltavlen? Rør det ikke. Gå væk, og ring til en elektriker.",
+   "trin": [
+    "**Luk for vandet** til hele huset: {{felt:stophane}}",
+    "**Kommer det fra en maskine,** så luk også hanen ved den.",
+    "**Ring til en VVS'er.**",
+    "**Tag billeder** til forsikringen, og tør op."
+   ],
+   "ikke": [
+    "Rør ikke rør med varmt vand. Vandet kan stå under tryk.",
+    "Skru ikke noget fra hinanden."
+   ],
+   "ring": [
+    "vvs",
+    "vandvaerk",
+    "elektriker"
+   ],
+   "viden": [
+    "Kommer der slet intet vand i hanerne, så ring til vandværket."
+   ]
+  },
+  {
+   "id": "stroem",
+   "titel": "Strømmen er gået",
+   "kort": "Strømmen er gået",
+   "under": "Alt er dødt i huset eller et rum",
+   "ikon": "stroem",
+   "farve": "gul",
+   "fare": "Lugter tavlen brændt, eller er den varm? Rør den ikke. Gå ud, og ring 112.",
+   "trin": [
+    "**Kig ud.** Er der også mørkt hos naboerne?",
+    "**Mørkt hos alle:** Ring til elnettet, og vent.",
+    "**Kun mørkt hos os:** Gå til eltavlen: {{felt:tavle}}. Er en kontakt slået fra, så slå den til **én gang**.",
+    "**Slår den fra igen,** så lad den være. Ring til en elektriker.",
+    "**Hold køleskab og fryser lukket.**"
+   ],
+   "ikke": [
+    "Skru aldrig låget af tavlen. Det må kun en elektriker.",
+    "Slå ikke den samme kontakt til igen og igen."
+   ],
+   "ring": [
+    "elnet",
+    "elektriker"
+   ],
+   "viden": [
+    "Lommelygter: {{felt:lommelygte}}"
+   ]
+  },
+  {
+   "id": "alarm",
+   "titel": "Alarmen hyler",
+   "kort": "Alarmen hyler",
+   "under": "Falsk alarm eller indbrud",
+   "ikon": "alarm",
+   "farve": "orange",
+   "fare": "Er der røg, så gå til {{side:brand}}. Er en dør eller rude brudt op, så gå ikke ind. Ring 112.",
+   "trin": [
+    "**Slå alarmen fra.** Koden: {{felt:kode_sted}}",
+    "**Tag telefonen,** hvis alarmselskabet ringer.",
+    "**Hyler den stadig,** så ring til alarmselskabet."
+   ],
+   "ikke": [
+    "Gå ikke rundt og led efter en indbrudstyv.",
+    "Rør ikke noget, hvis der har været indbrud. Politiet skal se det først."
+   ],
+   "ring": [
+    "alarmselskab",
+    "politi"
+   ],
+   "viden": []
+  },
+  {
+   "id": "varme",
+   "titel": "Koldt i huset eller intet varmt vand",
+   "kort": "Koldt eller intet varmt vand",
+   "under": "Radiatorer og varmt vand",
+   "ikon": "varme",
+   "farve": "orange",
+   "trin": [
+    "**Er der strøm?** Ellers gå til {{side:stroem}}.",
+    "**Kun koldt i ét rum:** Luk vinduet, og drej termostaten på radiatoren op.",
+    "**Koldt i hele huset:** Find varmeanlægget: {{felt:varme_sted}}. Tag et billede af skærmen på det.",
+    "**Ring til dem, der står for varmen.** Ellers ring til en VVS'er."
+   ],
+   "ikke": [
+    "Skru ikke på rør, ventiler eller tryk. Vandet kan være meget varmt.",
+    "Varm aldrig huset op med ovn, grill eller gasblus. Det kan give kulilte."
+   ],
+   "ring": [
+    "varmevaerk",
+    "vvs"
+   ],
+   "viden": []
+  },
+  {
+   "id": "lys",
+   "titel": "Lyset virker ikke",
+   "kort": "Lyset virker ikke",
+   "under": "En lampe, et rum, hele huset",
+   "ikon": "lys",
+   "farve": "gul",
+   "dele": [
+    {
+     "titel": "Én lampe",
+     "trin": [
+      "Tryk på kontakten på væggen.",
+      "Har lampen et stik, så tag det ud i 10 sekunder. Hjælper det ikke, kan pæren være gået."
+     ]
+    },
+    {
+     "titel": "Ét rum",
+     "trin": [
+      "Er stikkontakterne også døde? Gå til {{side:stroem}}."
+     ]
+    },
+    {
+     "titel": "Hele huset",
+     "trin": [
+      "Er alt dødt? Gå til {{side:stroem}}. Er det kun lyset? Gå til {{side:ha}}."
+     ]
+    }
+   ],
+   "ikke": [
+    "Skift ikke en pære, mens den er tændt eller varm.",
+    "Skil ikke lamper og kontakter ad."
+   ],
+   "ring": [
+    "voksen1",
+    "elektriker"
+   ],
+   "viden": [
+    "Lommelygter: {{felt:lommelygte}}"
+   ]
+  },
+  {
+   "id": "doer",
+   "titel": "Dør eller lås virker ikke",
+   "kort": "Dør eller lås",
+   "under": "Lukket ude eller lukket inde",
+   "ikon": "doer",
+   "farve": "lilla",
+   "dele": [
+    {
+     "titel": "Du står ude",
+     "trin": [
+      "Prøv igen i ro og mag. Prøv også en anden dør.",
+      "Brug den ekstra nøgle: {{felt:noegle}}",
+      "Ring til naboen med nøgle. Ellers ring til en låsesmed."
+     ]
+    },
+    {
+     "titel": "Du står inde",
+     "trin": [
+      "Drej på låsen med hånden."
+     ]
+    }
+   ],
+   "ikke": [
+    "Skru ikke låsen af døren.",
+    "Luk ikke døren bag dig, før du ved, at nøglen virker."
+   ],
+   "ring": [
+    "voksen1",
+    "nabo",
+    "laasesmed"
+   ],
+   "viden": [
+    "Er nogen lukket inde og i fare, så ring 112."
+   ]
+  },
+  {
+   "id": "internet",
+   "titel": "Internettet er væk",
+   "kort": "Internettet er væk",
+   "under": "Wifi, tv, telefon",
+   "ikon": "internet",
+   "farve": "blaa",
+   "trin": [
+    "**Prøv to ting,** for eksempel telefon og tv. Er det kun den ene, så sluk og tænd den.",
+    "**Slå wifi fra på telefonen** imens, og brug telefonens eget net.",
+    "**Er det stadig væk?** {{felt:internet_genstart}}",
+    "**Ring til internetselskabet,** og spørg, om nettet er nede."
+   ],
+   "ikke": [
+    "Tryk aldrig på en knap, hvor der står »Reset«. Så glemmer boksen alt."
+   ],
+   "ring": [
+    "internetselskab",
+    "voksen1"
+   ],
+   "viden": []
+  },
+  {
+   "id": "ha",
+   "titel": "Skærmen er død",
+   "kort": "Skærmen er død",
+   "under": "Home Assistant svarer ikke",
+   "ikon": "skaerm",
+   "farve": "graa",
+   "rolig": "Home Assistant svarer ikke. Det er ikke farligt.",
+   "trin": [
+    "**Lys:** Brug kontakterne på væggen.",
+    "**Døre:** Brug nøglen, eller drej på låsen indefra.",
+    "**Varme:** Drej på termostaten på radiatoren.",
+    "**Vent et kvarter.** Virker det stadig ikke: {{felt:ha_genstart}}"
+   ],
+   "ikke": [
+    "Slet ikke appen på telefonen."
+   ],
+   "ring": [
+    "voksen1"
+   ],
+   "viden": [
+    "Skriv her, hvad der stadig virker hos jer, når Home Assistant er nede."
+   ]
+  },
+  {
+   "id": "bil",
+   "titel": "Bilen lader ikke",
+   "kort": "Bilen lader ikke",
+   "under": "Laderen ved huset",
+   "ikon": "bil",
+   "farve": "groen",
+   "trin": [
+    "**Tjek stikket.** Sidder det helt inde i både bil og lader?",
+    "**Er der lys i laderen?** Ellers gå til {{side:stroem}}.",
+    "**Venter den på billig strøm?** Det er tit helt normalt.",
+    "**Haster det?** {{felt:lad_nu}}"
+   ],
+   "ikke": [
+    "Brug ikke laderen, hvis kabel eller stik er varmt, lugter eller er gået i stykker.",
+    "Lad ikke bilen med en forlængerledning."
+   ],
+   "ring": [
+    "voksen1",
+    "elektriker"
+   ],
+   "viden": [
+    "Ryger det fra bil eller lader, så gå langt væk, og ring 112."
+   ]
+  },
+  {
+   "id": "ventilation",
+   "titel": "Ventilationen",
+   "kort": "Ventilationen",
+   "under": "Larm, lugt eller stille",
+   "ikon": "ventilation",
+   "farve": "tyrkis",
+   "rolig": "Det haster sjældent. Åbn vinduerne 10 minutter morgen og aften, til den virker igen.",
+   "trin": [
+    "**Kommer der røg?** Gå til {{side:brand}}.",
+    "**Er den helt stille?** Se, om strømmen er gået: {{side:stroem}}.",
+    "**Larmer den meget, eller lugter den brændt?** Sluk den: {{felt:ventilation_sluk}}"
+   ],
+   "ikke": [
+    "Åbn ikke anlægget, mens det kører."
+   ],
+   "ring": [
+    "voksen1"
+   ],
+   "viden": []
+  }
+ ],
+ "felter": {
+  "adresse": {
+   "navn": "Jeres adresse med postnummer og by",
+   "vigtig": true,
+   "svar": ""
+  },
+  "stophane": {
+   "navn": "Hvor lukker man for vandet til hele huset?",
+   "sted": "Hovedhanen til vandet",
+   "vigtig": true,
+   "svar": ""
+  },
+  "tavle": {
+   "navn": "Hvor sidder eltavlen?",
+   "sted": "Eltavlen",
+   "vigtig": true,
+   "svar": ""
+  },
+  "voksen1": {
+   "navn": "Voksen 1: navn og mobilnummer",
+   "vigtig": true,
+   "svar": ""
+  },
+  "voksen2": {
+   "navn": "Voksen 2: navn og mobilnummer",
+   "vigtig": true,
+   "svar": ""
+  },
+  "nabo": {
+   "navn": "Nabo eller familie med nøgle: navn og nummer",
+   "vigtig": true,
+   "svar": ""
+  },
+  "noegle": {
+   "navn": "Hvor ligger den ekstra nøgle?",
+   "sted": "Ekstra nøgle",
+   "vigtig": true,
+   "svar": ""
+  },
+  "kode_sted": {
+   "navn": "Hvor ligger koden til alarmen? (ikke selve koden)",
+   "sted": "Koden til alarmen",
+   "kode": true,
+   "vigtig": true,
+   "svar": ""
+  },
+  "vvs": {
+   "navn": "VVS'er: navn og nummer",
+   "vigtig": true,
+   "svar": ""
+  },
+  "elektriker": {
+   "navn": "Elektriker: navn og nummer",
+   "vigtig": true,
+   "svar": ""
+  },
+  "moedested": {
+   "navn": "Hvor mødes I, hvis det brænder?",
+   "sted": "Mødested ved brand",
+   "vigtig": true,
+   "svar": ""
+  },
+  "brandslukker": {
+   "navn": "Hvor er brandslukker og brandtæppe?",
+   "sted": "Brandslukker og brandtæppe",
+   "vigtig": true,
+   "svar": ""
+  },
+  "kulilte": {
+   "navn": "Har huset en alarm for kulilte, og hvor sidder den?",
+   "sted": "Alarm for kulilte",
+   "vigtig": true,
+   "svar": ""
+  },
+  "varme_sted": {
+   "navn": "Hvor står varmeanlægget?",
+   "sted": "Varmeanlægget",
+   "svar": ""
+  },
+  "ventilation_sluk": {
+   "navn": "Hvor er ventilationsanlægget, og hvordan slukker man det?",
+   "sted": "Ventilationsanlægget",
+   "svar": ""
+  },
+  "lommelygte": {
+   "navn": "Hvor ligger lommelygterne?",
+   "sted": "Lommelygter",
+   "svar": ""
+  },
+  "internet_genstart": {
+   "navn": "Hvordan genstarter man internettet?",
+   "sted": "Boksen til internettet",
+   "svar": ""
+  },
+  "ha_genstart": {
+   "navn": "Hvordan genstarter man Home Assistant, og må andre gøre det?",
+   "svar": ""
+  },
+  "elnet": {
+   "navn": "Elnetselskab: navn og nummer til strømafbrydelser",
+   "svar": ""
+  },
+  "varmevaerk": {
+   "navn": "Varmeværk eller varmeservice: navn og nummer",
+   "svar": ""
+  },
+  "alarmselskab": {
+   "navn": "Alarmselskab: navn og nummer",
+   "svar": ""
+  },
+  "internetselskab": {
+   "navn": "Internetselskab: navn og nummer",
+   "svar": ""
+  },
+  "vandvaerk": {
+   "navn": "Vandværk: navn og nummer",
+   "svar": ""
+  },
+  "laasesmed": {
+   "navn": "Låsesmed: navn og nummer",
+   "svar": ""
+  },
+  "lad_nu": {
+   "navn": "Hvordan får man bilen til at lade med det samme?",
+   "svar": ""
+  },
+  "forsikring": {
+   "navn": "Forsikring: selskab og nummer",
+   "svar": ""
+  }
+ },
+ "maerkater": [
+  {
+   "sted": "Eltavlen",
+   "side": "stroem",
+   "tekst": "Slå kun en kontakt til én gang."
+  },
+  {
+   "sted": "Hovedhanen til vandet",
+   "side": "vand",
+   "tekst": "Her lukker man for vandet."
+  },
+  {
+   "sted": "Varmeanlægget",
+   "side": "varme",
+   "tekst": "Skru ikke på noget selv."
+  },
+  {
+   "sted": "Teknikskabet",
+   "side": "internet",
+   "tekst": "Tryk aldrig på »Reset«."
+  },
+  {
+   "sted": "Serveren",
+   "side": "ha"
+  },
+  {
+   "sted": "Ventilationen",
+   "side": "ventilation"
+  },
+  {
+   "sted": "Laderen til bilen",
+   "side": "bil"
+  },
+  {
+   "sted": "Alarmens panel",
+   "side": "alarm"
+  }
+ ]
+}
