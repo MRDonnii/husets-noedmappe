@@ -1,6 +1,9 @@
 // Gør indholdet til sider. Bruges både af kortet i Home Assistant, udskriften og telefonsiden,
 // så teksten altid er den samme alle tre steder. Ingen afhængigheder og intet udefra.
 import { IKONER } from './ikoner.js';
+import { findNumre, udenNumre, lignerKode } from './tekster.js';
+
+export { findNumre, lignerKode };
 
 export const FARVER = {
   roed: '#b3261e', orange: '#b4500b', gul: '#8a6100', groen: '#256b3c',
@@ -12,13 +15,18 @@ export const ikon = (navn) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden
 const farve = (f) => FARVER[f] || FARVER.graa;
 const liste = (v) => (Array.isArray(v) ? v : []);
 export const telLink = (nr) => String(nr ?? '').replace(/(?!^\+)[^\d]/g, '');
-const erNummer = (t) => /^\+?[\d ]{3,16}$/.test(String(t || '').trim());
 
 export const svar = (c, id) => String(c.felter?.[id]?.svar ?? '').trim();
 export const mangler = (c) => Object.entries(c.felter || {}).filter(([id]) => !svar(c, id)).map(([id, f]) => ({ id, ...f }));
 
-// Det ligner en kode, hvis svaret har fire eller flere cifre i træk. Koder hører ikke til i mappen.
-export const lignerKode = (felt, tekst) => Boolean(felt?.kode) && /\d[\s-]?\d[\s-]?\d[\s-]?\d/.test(String(tekst || ''));
+/** Steder, hvor der ser ud til at stå en kode. Koder hører ikke til i mappen, heller ikke på papir. */
+export function koder(c) {
+  const ud = Object.entries(c.felter || {}).filter(([id, f]) => lignerKode(f, svar(c, id))).map(([, f]) => f.navn);
+  const gaa = (v) => (typeof v === 'string' ? lignerKode(null, v) : v && typeof v === 'object' ? Object.values(v).some(gaa) : false);
+  liste(c.sider).filter(gaa).forEach((s) => ud.push(`Siden "${s.titel}"`));
+  if (gaa(liste(c.numre))) ud.push('Vigtige numre');
+  return ud;
+}
 
 /** Siderne i den rækkefølge, de får sidetal. */
 export function sidetal(c) {
@@ -65,15 +73,30 @@ export function tekst(c, x, raa) {
       return `<span class="udfyld"><b>Udfyld:</b> ${esc(c.felter?.[id]?.navn || id)}</span>`;
     });
 }
-const telGoer = (s) => (erNummer(s) ? `<a class="tel" href="tel:${telLink(s)}">${esc(s)}</a>` : esc(s));
+// Numre inde i en tekst kan trykkes på. Resten bliver stående som tekst.
+function telGoer(s) {
+  let ud = '';
+  let naaet = 0;
+  for (const n of findNumre(s)) {
+    ud += `${esc(s.slice(naaet, n.fra))}<a class="tel" href="tel:${telLink(n.nr)}">${esc(n.vis)}</a>`;
+    naaet = n.til;
+  }
+  return ud + esc(s.slice(naaet));
+}
 
 function nummerRaekke(c, x, n, stor) {
-  const nr = n.felt ? svar(c, n.felt) : n.nummer;
+  const nr = String((n.felt ? svar(c, n.felt) : n.nummer) || '').trim();
   const h = n.haster ? ' haster' : '';
-  const hoejre = nr
-    ? (erNummer(nr) ? `<a class="nr" href="tel:${telLink(nr)}">${ikon('telefon')}<span>${esc(nr)}</span></a>` : `<span class="nr tekst"><span>${esc(nr)}</span></span>`)
-    : '<span class="nr tom"><b>Udfyld</b></span>';
-  return `<li class="nummer${h}${stor ? ' stor' : ''}"><span class="hvem"><b>${esc(n.navn)}</b>${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ''}</span>${hoejre}</li>`;
+  const numre = findNumre(nr);
+  const knap = (t) => `<a class="nr" href="tel:${telLink(t.nr)}">${ikon('telefon')}<span>${esc(t.vis)}</span></a>`;
+  let hoejre = '<span class="nr tom"><b>Udfyld</b></span>';
+  let hvem = '';
+  if (numre.length) {
+    hoejre = numre.length > 1 ? `<span class="flere">${numre.map(knap).join('')}</span>` : knap(numre[0]);
+    // Ét nummer: kun navnet ved siden af knappen. Flere: hele teksten, så man kan se, hvis nummer det er.
+    hvem = numre.length > 1 ? nr : udenNumre(nr);
+  } else if (nr) hoejre = `<span class="nr tekst"><span>${esc(nr)}</span></span>`;
+  return `<li class="nummer${h}${stor ? ' stor' : ''}"><span class="hvem"><b>${esc(n.navn)}</b>${hvem ? `<span class="navnet">${esc(hvem)}</span>` : ''}${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ''}</span>${hoejre}</li>`;
 }
 
 const hoved = (c, x, id, titel, ik, f) => `<header class="hoved" style="--f:${farve(f)}">${ikon(ik)}<h2>${esc(titel)}</h2><span class="sidetal"><small>Side</small>${sidetal(c)[id]}</span></header>`;
@@ -173,6 +196,9 @@ b{font-weight:700}
 .hvem{min-width:0}.hvem small{display:block;font-size:.8em;line-height:1.25;opacity:.85}
 .nr{display:inline-flex;align-items:center;gap:.4em;font-weight:800;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums}
 .nr.tekst{white-space:normal;text-align:right;font-weight:700}
+.navnet{display:block;line-height:1.25;overflow-wrap:anywhere}
+.flere{display:grid;gap:.35em;justify-items:end}
+.tel{white-space:nowrap}
 .del h3{font-size:1em;font-weight:800;margin-bottom:.4em}
 .lamper{display:grid;gap:.3em}
 .lamper li{display:grid;grid-template-columns:1.2em 6.2em 1fr;gap:.5em;align-items:baseline}
@@ -250,6 +276,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
 .nummer{flex-wrap:wrap;gap:4px 12px;padding:10px 0}
 .nr{font-size:22px;border:2px solid #14191e;border-radius:12px;padding:8px 14px}
 .nr.tekst{font-size:18px;border:0;padding:0;text-align:left}
+.flere{justify-items:start}
 .nr.tom{font-size:16px;min-width:0;padding:4px 12px}
 .nummer.haster .nr{border-color:#b3261e;border-radius:12px;padding:8px 14px}
 .lamper li{grid-template-columns:1.2em 1fr}.lamper li span{grid-column:2}
@@ -263,14 +290,17 @@ const htmlRamme = (titel, css, krop, script = '') => `<!doctype html>
 <meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no"><title>${esc(titel)}</title><style>${css}</style></head><body>${krop}${script}</body></html>`;
 
 // Skriften på hver side bliver så stor, som der er plads til. Er svarene lange, bliver den lidt mindre.
-export const PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=a.classList.contains('side')?1.16:1;a.style.setProperty('--s',s);while(a.scrollHeight>a.clientHeight+1&&s>.7){s-=.02;a.style.setProperty('--s',s.toFixed(2))}a.dataset.s=s.toFixed(2)}`;
+export const PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=a.classList.contains('side')?1.16:1;a.style.setProperty('--s',s);while(a.scrollHeight>a.clientHeight+1&&s>.55){s-=.02;a.style.setProperty('--s',s.toFixed(2))}a.dataset.s=s.toFixed(2);if(a.scrollHeight>a.clientHeight+1)a.dataset.forlang=1}`;
 
 /** Hele mappen i A4, klar til at printe. */
 export const trykDokument = (c, { skrift = '' } = {}) => htmlRamme(c.titel || 'Nødmappe', skrift + FAELLES + PAPIR + A4, alleSider(c, { form: 'tryk' }), `<script>${PAS_IND}</script>`);
 
+const TELEFON_CSS = `${FAELLES}${PAPIR}${MOBIL}`;
 /** Hele mappen som én fil til telefonen. Virker uden net, uden server og uden programkode i filen. */
 export const telefonDokument = (c, { skrift = '', ekstraCss = '' } = {}) => htmlRamme(c.titel || 'Nødmappe',
-  `${skrift}${FAELLES}${PAPIR}${MOBIL}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`, alleSider(c, { form: 'telefon' }));
+  `${skrift}${TELEFON_CSS}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`, alleSider(c, { form: 'telefon' }));
+/** De samme sider, klar til at blive lavet til en PDF i browseren. */
+export const telefonDele = (c) => ({ css: TELEFON_CSS, krop: alleSider(c, { form: 'telefon' }), titel: c.titel || 'Nødmappe' });
 
 /** Små mærkater, der peger ind i mappen. A4-ark med 2 x 6 stk. (92 x 43 mm). */
 export function maerkatDokument(c, { skrift = '' } = {}) {

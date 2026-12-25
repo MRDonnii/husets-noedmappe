@@ -1,0 +1,23 @@
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#f4f6f8}</style></head><body><main></main>
+<script src="/dist/husets-noedmappe.js"></script>
+<script>
+// En lille efterligning af Home Assistant med opdigtede data
+const q = new URLSearchParams(location.search);
+window.klar = (async () => {
+  const indhold = await (await fetch(q.get('data') || '/eksempel/eksempel.json')).json();
+  window.lager = { views: [{ type: 'panel', cards: [{ type: 'custom:husets-noedmappe', indhold }] }] };
+  window.kald = [];
+  window.hass = { user: { is_admin: !q.has('gaest') }, callWS: async (m) => {
+    window.kald.push(m.type);
+    if (window.fejl) throw new Error('nede');
+    if (m.type === 'lovelace/config') return JSON.parse(JSON.stringify(window.lager));
+    window.lager = JSON.parse(JSON.stringify(m.config));
+    return null;
+  } };
+  const k = document.createElement('husets-noedmappe');
+  k.setConfig(window.lager.views[0].cards[0]);
+  k.hass = window.hass;
+  document.querySelector('main').append(k);
+  window.kort = k;
+})();
+</script></body></html>

@@ -1,11 +1,13 @@
 // Husets nødmappe: kort til Home Assistant. Alt indhold ligger i kortets egen opsætning, som kræver login.
 import {
   FAELLES, FARVER, esc, ikon, svar, mangler, lignerKode, tjek, forsideHtml, numreHtml, stederHtml, sideHtml,
-  trykDokument, telefonDokument, maerkatDokument,
+  trykDokument, telefonDokument, telefonDele, maerkatDokument, koder,
 } from './skabelon.js';
+import { lavPdf } from './pdf.js';
 import standard from '../eksempel/skabelon.json';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
+const LAENGST = 150; // længere svar kan ikke være på papiret
 const TYPE = 'custom:husets-noedmappe';
 // Home Assistant bygger kortet igen, når siden er gemt. Beskeden skal stadig kunne ses bagefter.
 let netopGemt = 0;
@@ -54,6 +56,7 @@ h1{font-size:clamp(34px,8.5cqi,52px);line-height:1.04;font-weight:800;letter-spa
 .nr{font-size:21px;border:2px solid currentColor;border-radius:12px;padding:8px 14px;min-height:48px}
 .nr.tekst{border:0;padding:0;min-height:0;font-size:18px;text-align:left}
 .nr.tom{font-size:16px;border:1.5px dashed #a87900;background:#fff3c4;color:#3d2f00;min-height:0;padding:4px 12px}
+.navnet{font-size:18px}.flere{justify-items:start}
 .haster .nr{background:var(--roed);border-color:var(--roed);color:#fff}
 #numre .numre,.steder{background:var(--ha-card-background,var(--card-background-color,#fff));border:1px solid var(--divider-color,#cfd6dc);border-radius:14px;padding:4px 16px;display:grid;gap:0 32px}
 .adresse{display:flex;gap:12px;align-items:center;background:#fde7e4;color:#5c140e;border-radius:14px;padding:13px 16px}.adresse .ikon{font-size:30px;color:var(--roed)}.adresse small{display:block;font-size:15px}.adresse b{font-size:20px}
@@ -131,7 +134,8 @@ class HusetsNoedmappe extends HTMLElement {
   disconnectedCallback() { window.removeEventListener('popstate', this._tilbage); }
 
   _fraAdresse() {
-    const id = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
+    let id = '';
+    try { id = decodeURIComponent((window.location.hash || '').replace(/^#/, '')); } catch { /* ødelagt adresse: vis forsiden */ }
     return this._findes(id) ? id : 'forside';
   }
 
@@ -174,29 +178,39 @@ class HusetsNoedmappe extends HTMLElement {
       const v = this._kladde[id] ?? svar(c, id);
       const kode = lignerKode(f, v);
       return `<div class="felt${kode ? ' fejl' : ''}" data-ramme="${esc(id)}"><label for="f-${esc(id)}">${esc(f.navn)}</label>
-        <textarea id="f-${esc(id)}" data-felt="${esc(id)}" rows="1" maxlength="400" autocomplete="off">${esc(v)}</textarea>
-        <p class="advar" ${kode ? '' : 'hidden'}>Det ligner en kode. Skriv kun, hvor koden ligger.</p></div>`;
+        <textarea id="f-${esc(id)}" data-felt="${esc(id)}" rows="2" maxlength="${LAENGST}" autocomplete="off">${esc(v)}</textarea>
+        ${f.hjaelp ? `<small>${esc(f.hjaelp)}</small>` : ''}<p class="advar" ${kode ? '' : 'hidden'}>Det ligner en kode. Skriv kun, hvor den ligger, for eksempel »Koden ligger i skabet«.</p></div>`;
     };
     const blok = (titel, l) => (l.length ? `<h3 class="afsnit">${titel}</h3><div class="gruppe">${l.map(felt).join('')}</div>` : '');
     const tom = (e) => !svar(c, e[0]);
     return `<section class="ark"><header class="hoved" style="--f:${FARVER.graa}">${ikon('blyant')}<h2>Skriv det, der mangler</h2></header>
-      <p class="indled">Skriv kort, så en gæst kan forstå det. Skriv aldrig selve koderne, kun hvor de ligger.</p>
+      <p class="indled">Skriv kort, så en gæst kan forstå det. Skriv aldrig selve koderne, kun hvor de ligger. Skriver du et telefonnummer sammen med et navn, kan man trykke på nummeret og ringe op.</p>
       ${blok('Vigtigst', alle.filter((e) => tom(e) && e[1].vigtig))}${blok('Når du har tid', alle.filter((e) => tom(e) && !e[1].vigtig))}${blok('Allerede skrevet', alle.filter((e) => !tom(e)))}
       <div class="gem"><button type="button" class="knap" data-gem>${ikon('flueben')}Gem</button><span class="besked" role="status">${esc(this._besked)}</span></div></section>`;
   }
 
   _hent() {
+    const k = koder(this._c);
+    // Lav PDF'en med det samme, så telefonen kan gemme den i samme øjeblik, der bliver trykket.
+    this._pdf = null;
+    if (!k.length) setTimeout(() => { if (this._side === 'hent' && this.isConnected) this._lavPdf(); }, 60);
     return `<section class="ark"><header class="hoved" style="--f:${FARVER.blaa}">${ikon('mobil')}<h2>Til telefon og papir</h2></header>
+      ${k.length ? `<p class="fare">${ikon('pas')}<span>Der ser ud til at stå en kode i mappen. Fjern den først: ${esc(k.join(', '))}</span></p>` : ''}
       <p class="advarsel">Denne side virker kun, når Home Assistant kører. Gem derfor mappen på telefonen, og hav den også på papir.</p>
       <h3 class="afsnit">På iPhone</h3>
-      <ol class="vej"><li>Åbn denne side i <b>Safari</b>, og tryk på <b>Gem på telefonen</b> herunder.</li>
+      <ol class="vej"><li>Tryk på <b>Gem på telefonen</b> herunder. Sker der ikke noget, så åbn siden i <b>Safari</b> i stedet for appen.</li>
         <li>Vælg <b>Gem i Arkiver</b>. Bliver du ikke spurgt, ligger filen i appen Arkiver under Overførsler.</li>
         <li>Vælg <b>På min iPhone</b>. Vælg ikke iCloud Drive, for den kan kræve internet.</li>
-        <li>Prøv den: Slå flytilstand til, og åbn filen i appen <b>Arkiver</b>.</li></ol>
+        <li>Prøv den: Slå flytilstand til, og åbn <b>noedmappe.pdf</b> i appen <b>Arkiver</b>.</li></ol>
       <h3 class="afsnit">På papir</h3>
       <p>Tryk på <b>Print mappen</b> på en computer. Vælg A4, farver og ingen margener. Mærkaterne kan klippes ud og sættes op ved tavle, vand og teknik.</p>
-      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon('mobil')}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon('print')}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon('print')}Print mærkater</button><span class="besked" role="status">${esc(this._besked)}</span></div>
+      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon('mobil')}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon('print')}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon('print')}Print mærkater</button><button type="button" class="knap lys" data-hent="html">Gem som webside</button><span class="besked" role="status">${esc(this._besked)}</span></div>
       <p class="indled">Har du rettet noget, så gem og print igen. Den gamle kopi retter ikke sig selv.</p></section>`;
+  }
+
+  _lavPdf() {
+    if (!this._pdf) this._pdf = new File([lavPdf(telefonDele(this._c))], 'noedmappe.pdf', { type: 'application/pdf' });
+    return this._pdf;
   }
 
   _sig(t) {
@@ -256,8 +270,16 @@ class HusetsNoedmappe extends HTMLElement {
   }
 
   async _lav(hvad) {
-    if (hvad !== 'telefon') { this._print(hvad === 'print' ? trykDokument(this._c) : maerkatDokument(this._c)); return; }
-    const fil = new File([telefonDokument(this._c)], 'noedmappe.html', { type: 'text/html' });
+    if (koder(this._c).length) { this._sig('Fjern koden først. Skriv kun, hvor den ligger.'); return; }
+    if (hvad === 'print' || hvad === 'maerkater') { this._print(hvad === 'print' ? trykDokument(this._c) : maerkatDokument(this._c)); return; }
+    let fil;
+    try {
+      fil = hvad === 'html' ? new File([telefonDokument(this._c)], 'noedmappe.html', { type: 'text/html' }) : this._lavPdf();
+    } catch (err) {
+      console.warn('husets-noedmappe: kunne ikke lave PDF', err);
+      this._sig('PDF-filen kunne ikke laves her. Brug »Gem som webside«, eller prøv en anden browser.');
+      return;
+    }
     try {
       if (navigator.canShare?.({ files: [fil] }) && window.matchMedia('(pointer:coarse)').matches) {
         await navigator.share({ files: [fil], title: this._c.titel || 'Nødmappe' });
@@ -274,7 +296,7 @@ class HusetsNoedmappe extends HTMLElement {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    this._sig('Filen »noedmappe.html« er hentet. Skete der ikke noget, så åbn siden i Safari i stedet for appen.');
+    this._sig(`Filen »${fil.name}« er hentet. Skete der ikke noget, så åbn siden i Safari i stedet for appen.`);
   }
 
   _print(html) {
@@ -284,7 +306,12 @@ class HusetsNoedmappe extends HTMLElement {
     // Skal have rigtig A4-bredde, ellers måles skriften forkert.
     f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';
     f.addEventListener('load', () => {
-      try { f.contentWindow.focus(); f.contentWindow.print(); this._sig('Skete der ikke noget, så åbn siden på en computer.'); } catch (err) { this._sig('Det kan ikke printes herfra. Åbn siden på en computer.'); }
+      try {
+        const lange = f.contentDocument.querySelectorAll('.ark[data-forlang]').length;
+        f.contentWindow.focus();
+        f.contentWindow.print();
+        this._sig(lange ? 'Pas på: Nogle svar er så lange, at teksten bliver skåret af på papiret. Gør dem kortere, og print igen.' : 'Skete der ikke noget, så åbn siden på en computer.');
+      } catch (err) { this._sig('Det kan ikke printes herfra. Åbn siden på en computer.'); }
     }, { once: true });
     f.srcdoc = html;
     document.body.appendChild(f);
@@ -327,6 +354,7 @@ class HusetsNoedmappeEditor extends HTMLElement {
     const t = e.target.value;
     maal[sidste] = ['trin', 'ikke', 'viden'].includes(sidste) ? t.split('\n').map((l) => l.trim()).filter(Boolean) : t.trim();
     const fejl = tjek(ny.indhold);
+    if (lignerKode(null, t)) fejl.push('Det ligner en kode. Skriv kun, hvor den ligger.');
     e.target.setCustomValidity(fejl.join(' '));
     if (fejl.length) { e.target.reportValidity(); return; }
     ny.indhold.opdateret = iDag();

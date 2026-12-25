@@ -14,7 +14,7 @@ Alle svar på billederne er opdigtede.
 
 - **Side i Home Assistant:** hurtig at slå op i, og her retter du svarene.
 - **Papir:** en PDF i A4 med store tal og et ark mærkater til tavle, vand og teknik.
-- **Telefon:** en fil, der ligger på selve telefonen. Den virker, når internet, wifi og server er nede.
+- **Telefon:** en PDF, der ligger på selve telefonen. Kortet laver den på stedet med de nyeste svar, og den virker, når internet, wifi og server er nede.
 
 ## Sæt det op
 
@@ -27,16 +27,18 @@ Teksterne på siderne rettes med blyanten på kortet. Der skal ikke skrives kode
 
 ## Læg den på en iPhone
 
-1. Åbn siden i **Safari**, og tryk på **Til telefon og papir** og så **Gem på telefonen**.
+1. Tryk på **Til telefon og papir** og så **Gem på telefonen**. Sker der ikke noget i appen, så åbn siden i **Safari**.
 2. Vælg **Gem i Arkiver**.
 3. Vælg **På min iPhone**. Vælg ikke iCloud Drive, for den kan kræve internet.
-4. Slå flytilstand til, og åbn filen i appen **Arkiver**. Så ved du, at den virker.
+4. Slå flytilstand til, og åbn **noedmappe.pdf** i appen **Arkiver**. Så ved du, at den virker.
 
 Retter du noget, så gem filen igen. Den gamle kopi retter ikke sig selv.
 
 ## Private oplysninger
 
-Svarene ligger i dashboardets egen opsætning, som kræver login. De ligger ikke i dette kort. Læg aldrig mappen i `/config/www`, for den kan læses uden login. Skriv aldrig koder i mappen. Skriv kun, hvor de ligger.
+Svarene ligger i dashboardets egen opsætning, som kræver login. De ligger ikke i dette kort. Læg aldrig mappen i `/config/www`, for den kan læses uden login. Skriv aldrig koder i mappen. Skriv kun, hvor de ligger. Kortet advarer og gemmer ikke, hvis et svar ligner en kode, men det kan ikke fange alt.
+
+Skriv gerne navn og telefonnummer sammen, for eksempel »Eksempel VVS, 00 00 00 04«. Så bliver nummeret til en knap, man kan ringe på.
 
 ## Lav filerne selv
 
@@ -50,7 +52,7 @@ npm run filer -- eksempel/eksempel.json ud
 
 Det giver en PDF til papir, en PDF og en HTML-fil til telefonen og et ark mærkater. Kopier `eksempel/skabelon.json`, og skriv dine egne svar i den. Filer, der hedder noget med `.privat.json`, kommer ikke med på GitHub.
 
-`npm run build` bygger kortet, og `npm test` prøver det.
+`npm run build` bygger kortet, og `npm test` prøver det. `test/browser` prøver kortet i en rigtig browser med opdigtede data.
 
 ## Godt at vide
 

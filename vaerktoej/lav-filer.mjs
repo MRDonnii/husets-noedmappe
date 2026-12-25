@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
-import { trykDokument, telefonDokument, maerkatDokument, tjek, mangler, PAS_IND } from '../src/skabelon.js';
+import { trykDokument, telefonDokument, maerkatDokument, tjek, mangler, koder, PAS_IND } from '../src/skabelon.js';
 
 const [ind, ud, ...flag] = process.argv.slice(2);
 if (!ind || !ud) { console.error('Brug: node vaerktoej/lav-filer.mjs <indhold.json> <mappe> [--billeder]'); process.exit(2); }
@@ -14,6 +14,9 @@ const raa = JSON.parse(fs.readFileSync(ind, 'utf8'));
 const c = raa.indhold || raa;
 const fejl = tjek(c);
 if (fejl.length) { console.error('Indholdet har fejl:\n- ' + fejl.join('\n- ')); process.exit(1); }
+
+const k = koder(c);
+if (k.length) { console.error('Der ser ud til at stå en kode. Fjern den, før der laves filer:\n- ' + k.join('\n- ')); process.exit(1); }
 
 const kraev = createRequire(import.meta.url);
 const skriftMappe = path.join(path.dirname(kraev.resolve('@fontsource/inter/package.json')), 'files');

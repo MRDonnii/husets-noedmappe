@@ -30,6 +30,83 @@
     pil: "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
   };
 
+  // src/tekster.js
+  var KORTE = /^(?:112|114|1812|1813)$/;
+  function findNumre(tekst2) {
+    const t = String(tekst2 ?? "");
+    if (KORTE.test(t.trim())) return [{ fra: 0, til: t.length, vis: t.trim(), nr: t.trim() }];
+    const fundet = [];
+    for (const m of t.matchAll(/(?<![\d+])(?:(?:\+|00)(\d{2})[ .-]?)?\d+(?:[ .-]\d+)*/g)) {
+      const raekke = m[0];
+      const fra = m.index;
+      if (/^(?:\d{4}[.-]\d{1,2}[.-]\d{1,2}|\d{1,2}[.-](?:0?\d|1[0-2])[.-](?:19|20)\d\d)$/.test(raekke)) continue;
+      let land = "";
+      const l = raekke.match(/^(?:\+|00)(\d{2})[ .-]?(?=\d)/);
+      if (l && (raekke[0] === "+" || l[1] === "45" && raekke.replace(/\D/g, "").length >= 12)) {
+        land = `+${l[1]}`;
+        if (land !== "+45") {
+          const cifre = raekke.replace(/\D/g, "");
+          if (cifre.length >= 8 && cifre.length <= 15) fundet.push({ fra, til: fra + raekke.length, vis: raekke, nr: `+${cifre}` });
+          continue;
+        }
+      }
+      const start = land ? l[0].length : 0;
+      const dele = [...raekke.slice(start).matchAll(/\d+/g)].map((d) => ({ i: start + d.index, t: d[0] }));
+      const tag = (n3) => {
+        let sum = 0;
+        for (let k = n3; k < dele.length; k++) {
+          sum += dele[k].t.length;
+          if (sum === 8) return k;
+          if (sum > 8) return -1;
+        }
+        return -1;
+      };
+      const resten = (n3) => dele.slice(n3).reduce((s, d) => s + d.t.length, 0);
+      let n = 0;
+      while (n < dele.length && resten(n) >= 8) {
+        const slut = resten(n) % 8 === 0 ? tag(n) : -1;
+        if (slut < 0) {
+          n += 1;
+          continue;
+        }
+        const a = n === 0 && land ? 0 : dele[n].i;
+        const b = dele[slut].i + dele[slut].t.length;
+        const vis = raekke.slice(a, b);
+        fundet.push({ fra: fra + a, til: fra + b, vis, nr: (n === 0 ? land : "") + vis.slice(n === 0 && land ? start : 0).replace(/\D/g, "") });
+        n = slut + 1;
+      }
+    }
+    return fundet;
+  }
+  function udenNumre(tekst2) {
+    let t = String(tekst2 ?? "");
+    for (const n of findNumre(t).reverse()) t = `${t.slice(0, n.fra)} ${t.slice(n.til)}`;
+    return t.replace(/\b(?:tlf|telefon|mobil|ring(?: til)?)\.?:?\s*(?=$|[,;.)])/gi, "").replace(/\(\s*\)/g, "").replace(/\s+([,;.)])/g, "$1").replace(/\s{2,}/g, " ").replace(/^[\s,;:.–-]+|[\s,;:–-]+$/g, "").trim();
+  }
+  var KODEORD = "(?:pin|pinkode|kode|kodeord|adgangskode|adgangsord|password|passord|løsen|løsenord)(?:en|et|n|t)?";
+  var STED = new Set("i på hos ved under bag over bagved inde ude oppe nede inden indeni til og eller som der den det de ikke kun aldrig altid samme gemt lagt skrevet noteret klistret sat aftalt kendt oplyst givet ændret skiftet findes ligger står er har kan skal må får fås hænger sidder mangler ukendt ingen hvor spørg se ring find brug mellem ovenpå øverst nederst øverste nederste foran fra med for hvis når så men også hver hele alle min mit vores hans hendes deres sendes skrives virker bruges har hører kender ved husker slet".split(" "));
+  var TALORD = "(?:nul|en|et|to|tre|fire|fem|seks|syv|otte|ni)";
+  function lignerKode(felt, tekst2) {
+    const raa = String(tekst2 ?? "").replace(/\{\{[^}]*\}\}/g, " … ").replace(/\*\*/g, "");
+    if (!raa.trim()) return false;
+    const g = "giu";
+    if (new RegExp(`(?<![\\p{L}])(?:\\p{L}+)?${KODEORD}(?![\\p{L}])[^\\p{L}\\d]{0,4}(?:er|til\\s+\\p{L}+(?:\\s+er)?)?[^\\p{L}\\d]{0,4}\\d(?:[\\s.,/-]{0,2}\\d){2,}`, g).test(raa)) return true;
+    if (new RegExp(`\\d(?:[\\s.,/-]{0,2}\\d){2,}[^\\p{L}\\d]{0,3}(?:er|som)?\\s*${KODEORD}(?![\\p{L}])`, g).test(raa)) return true;
+    for (const m of raa.matchAll(new RegExp(`(?<![\\p{L}])(?:\\p{L}+)?${KODEORD}(?![\\p{L}])(\\s*[:=]\\s*|\\s+er\\s*:?\\s*|\\s*[»"'“”]\\s*|\\s+)[»"'“”]?([\\p{L}\\d]+)`, g))) {
+      const ord = m[2];
+      if (STED.has(ord.toLowerCase())) continue;
+      const kunMellemrum = /^\s+$/.test(m[1]);
+      if (!kunMellemrum || /\d/.test(ord) || /^\p{Lu}/u.test(ord)) return true;
+    }
+    if (new RegExp(`(?<![\\p{L}])${TALORD}(?:[\\s,.-]+${TALORD}){3,}(?![\\p{L}])`, g).test(raa)) return true;
+    if (!felt?.kode) return false;
+    if (/^[\d\s.,/-]{4,}$/.test(raa.trim())) return true;
+    let t = raa;
+    for (const n of findNumre(t).reverse()) t = `${t.slice(0, n.fra)}…${t.slice(n.til)}`;
+    t = t.replace(/(\p{L}+\s+\d{1,3}\p{L}?,?\s+)\d{4}(?=\s+\p{Lu})/gu, "$1…");
+    return /\d(?:[\s.,/-]{0,2}\d){3,}/.test(t);
+  }
+
   // src/skabelon.js
   var FARVER = {
     roed: "#b3261e",
@@ -46,10 +123,15 @@
   var farve = (f) => FARVER[f] || FARVER.graa;
   var liste = (v) => Array.isArray(v) ? v : [];
   var telLink = (nr) => String(nr ?? "").replace(/(?!^\+)[^\d]/g, "");
-  var erNummer = (t) => /^\+?[\d ]{3,16}$/.test(String(t || "").trim());
   var svar = (c, id) => String(c.felter?.[id]?.svar ?? "").trim();
   var mangler = (c) => Object.entries(c.felter || {}).filter(([id]) => !svar(c, id)).map(([id, f]) => ({ id, ...f }));
-  var lignerKode = (felt, tekst2) => Boolean(felt?.kode) && /\d[\s-]?\d[\s-]?\d[\s-]?\d/.test(String(tekst2 || ""));
+  function koder(c) {
+    const ud = Object.entries(c.felter || {}).filter(([id, f]) => lignerKode(f, svar(c, id))).map(([, f]) => f.navn);
+    const gaa = (v) => typeof v === "string" ? lignerKode(null, v) : v && typeof v === "object" ? Object.values(v).some(gaa) : false;
+    liste(c.sider).filter(gaa).forEach((s) => ud.push(`Siden "${s.titel}"`));
+    if (gaa(liste(c.numre))) ud.push("Vigtige numre");
+    return ud;
+  }
   function sidetal(c) {
     const tal = { forside: 1, numre: 2, steder: 3 };
     liste(c.sider).forEach((s, i) => {
@@ -90,12 +172,27 @@
       return `<span class="udfyld"><b>Udfyld:</b> ${esc(c.felter?.[id]?.navn || id)}</span>`;
     });
   }
-  var telGoer = (s) => erNummer(s) ? `<a class="tel" href="tel:${telLink(s)}">${esc(s)}</a>` : esc(s);
+  function telGoer(s) {
+    let ud = "";
+    let naaet = 0;
+    for (const n of findNumre(s)) {
+      ud += `${esc(s.slice(naaet, n.fra))}<a class="tel" href="tel:${telLink(n.nr)}">${esc(n.vis)}</a>`;
+      naaet = n.til;
+    }
+    return ud + esc(s.slice(naaet));
+  }
   function nummerRaekke(c, x, n, stor) {
-    const nr = n.felt ? svar(c, n.felt) : n.nummer;
+    const nr = String((n.felt ? svar(c, n.felt) : n.nummer) || "").trim();
     const h = n.haster ? " haster" : "";
-    const hoejre = nr ? erNummer(nr) ? `<a class="nr" href="tel:${telLink(nr)}">${ikon("telefon")}<span>${esc(nr)}</span></a>` : `<span class="nr tekst"><span>${esc(nr)}</span></span>` : '<span class="nr tom"><b>Udfyld</b></span>';
-    return `<li class="nummer${h}${stor ? " stor" : ""}"><span class="hvem"><b>${esc(n.navn)}</b>${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ""}</span>${hoejre}</li>`;
+    const numre = findNumre(nr);
+    const knap = (t) => `<a class="nr" href="tel:${telLink(t.nr)}">${ikon("telefon")}<span>${esc(t.vis)}</span></a>`;
+    let hoejre = '<span class="nr tom"><b>Udfyld</b></span>';
+    let hvem = "";
+    if (numre.length) {
+      hoejre = numre.length > 1 ? `<span class="flere">${numre.map(knap).join("")}</span>` : knap(numre[0]);
+      hvem = numre.length > 1 ? nr : udenNumre(nr);
+    } else if (nr) hoejre = `<span class="nr tekst"><span>${esc(nr)}</span></span>`;
+    return `<li class="nummer${h}${stor ? " stor" : ""}"><span class="hvem"><b>${esc(n.navn)}</b>${hvem ? `<span class="navnet">${esc(hvem)}</span>` : ""}${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ""}</span>${hoejre}</li>`;
   }
   var hoved = (c, x, id, titel, ik, f) => `<header class="hoved" style="--f:${farve(f)}">${ikon(ik)}<h2>${esc(titel)}</h2><span class="sidetal"><small>Side</small>${sidetal(c)[id]}</span></header>`;
   var fod = (c, x) => x.form === "kort" ? "" : `<footer class="fod">${hop(x, "forside", `${ikon("tilbage")}Til forsiden`, "tilforside")}<span>${esc(c.titel || "Nødmappe")}</span><span>Opdateret ${esc(c.opdateret || "")}</span></footer>`;
@@ -191,6 +288,9 @@ b{font-weight:700}
 .hvem{min-width:0}.hvem small{display:block;font-size:.8em;line-height:1.25;opacity:.85}
 .nr{display:inline-flex;align-items:center;gap:.4em;font-weight:800;white-space:nowrap;text-decoration:none;font-variant-numeric:tabular-nums}
 .nr.tekst{white-space:normal;text-align:right;font-weight:700}
+.navnet{display:block;line-height:1.25;overflow-wrap:anywhere}
+.flere{display:grid;gap:.35em;justify-items:end}
+.tel{white-space:nowrap}
 .del h3{font-size:1em;font-weight:800;margin-bottom:.4em}
 .lamper{display:grid;gap:.3em}
 .lamper li{display:grid;grid-template-columns:1.2em 6.2em 1fr;gap:.5em;align-items:baseline}
@@ -265,6 +365,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
 .nummer{flex-wrap:wrap;gap:4px 12px;padding:10px 0}
 .nr{font-size:22px;border:2px solid #14191e;border-radius:12px;padding:8px 14px}
 .nr.tekst{font-size:18px;border:0;padding:0;text-align:left}
+.flere{justify-items:start}
 .nr.tom{font-size:16px;min-width:0;padding:4px 12px}
 .nummer.haster .nr{border-color:#b3261e;border-radius:12px;padding:8px 14px}
 .lamper li{grid-template-columns:1.2em 1fr}.lamper li span{grid-column:2}
@@ -275,13 +376,15 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
   var htmlRamme = (titel, css, krop, script = "") => `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no"><title>${esc(titel)}</title><style>${css}</style></head><body>${krop}${script}</body></html>`;
-  var PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=a.classList.contains('side')?1.16:1;a.style.setProperty('--s',s);while(a.scrollHeight>a.clientHeight+1&&s>.7){s-=.02;a.style.setProperty('--s',s.toFixed(2))}a.dataset.s=s.toFixed(2)}`;
+  var PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=a.classList.contains('side')?1.16:1;a.style.setProperty('--s',s);while(a.scrollHeight>a.clientHeight+1&&s>.55){s-=.02;a.style.setProperty('--s',s.toFixed(2))}a.dataset.s=s.toFixed(2);if(a.scrollHeight>a.clientHeight+1)a.dataset.forlang=1}`;
   var trykDokument = (c, { skrift = "" } = {}) => htmlRamme(c.titel || "Nødmappe", skrift + FAELLES + PAPIR + A4, alleSider(c, { form: "tryk" }), `<script>${PAS_IND}<\/script>`);
+  var TELEFON_CSS = `${FAELLES}${PAPIR}${MOBIL}`;
   var telefonDokument = (c, { skrift = "", ekstraCss = "" } = {}) => htmlRamme(
     c.titel || "Nødmappe",
-    `${skrift}${FAELLES}${PAPIR}${MOBIL}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`,
+    `${skrift}${TELEFON_CSS}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`,
     alleSider(c, { form: "telefon" })
   );
+  var telefonDele = (c) => ({ css: TELEFON_CSS, krop: alleSider(c, { form: "telefon" }), titel: c.titel || "Nødmappe" });
   function maerkatDokument(c, { skrift = "" } = {}) {
     const tal = sidetal(c);
     const m = liste(c.maerkater).flatMap((e) => Array.from({ length: Math.max(1, Math.min(12, e.antal || 1)) }, () => e));
@@ -300,6 +403,337 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
 .mt{flex:1;padding:2mm 3.5mm;display:flex;flex-direction:column;justify-content:center;line-height:1.12;border:.6mm solid var(--f);border-left:0;border-radius:0 3mm 3mm 0}.mt small{font-size:11pt;font-weight:700;color:#3f4b56}.mt b{font-size:22pt;font-weight:800;color:var(--f)}.mt span{font-size:12pt;font-weight:700}.mt em{font-style:normal;font-size:9.5pt;margin-top:1.2mm;line-height:1.2}`,
       sider.map((s) => `<div class="mark">${s.map(et).join("")}</div>`).join("")
     );
+  }
+
+  // src/pdf.js
+  var BREDDE = 390;
+  var MINDST = 700;
+  var n2 = (v) => String(Math.round(v * 100) / 100);
+  var EKSTRA = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151, "™": 153, "Š": 138, "š": 154, "Ž": 142, "ž": 158, "Œ": 140, "œ": 156 };
+  var tilHex = (t) => [...t.normalize("NFC")].map((ch) => {
+    const k = ch.codePointAt(0);
+    const v = EKSTRA[ch] || (k < 127 || k >= 160 && k <= 255 ? k : 63);
+    return v.toString(16).padStart(2, "0");
+  }).join("");
+  var titelHex = (t) => `FEFF${[...Array(t.length).keys()].map((i) => t.charCodeAt(i).toString(16).padStart(4, "0")).join("")}`;
+  function farve2(css) {
+    const m = String(css).match(/[\d.]+/g);
+    if (!m || !/^rgb/.test(css) || m.length > 3 && Number(m[3]) < 0.02) return null;
+    return m.slice(0, 3).map((v) => n2(v / 255)).join(" ");
+  }
+  function stiTilPdf(d, fx, fy, s) {
+    const p = d.match(/[a-zA-Z]|-?(?:\d+\.\d*|\.\d+|\d+)(?:e-?\d+)?/g) || [];
+    let ud = "";
+    let i = 0;
+    let k = "";
+    let [x, y, x0, y0, cx, cy] = [0, 0, 0, 0, 0, 0];
+    let foer = "";
+    const P = (a, b) => `${n2(fx + a * s)} ${n2(fy - b * s)}`;
+    const tal = () => Number(p[i++]);
+    const flag = () => {
+      const t = p[i];
+      if (t.length > 1) {
+        p[i] = t.slice(1);
+        return Number(t[0]);
+      }
+      i += 1;
+      return Number(t);
+    };
+    const kurve = (a, b, c, e, g, h) => {
+      ud += `${P(a, b)} ${P(c, e)} ${P(g, h)} c
+`;
+      cx = c;
+      cy = e;
+      x = g;
+      y = h;
+    };
+    while (i < p.length) {
+      const start = i;
+      if (/[a-zA-Z]/.test(p[i])) k = p[i++];
+      const r = k === k.toLowerCase();
+      const [ox, oy] = r ? [x, y] : [0, 0];
+      switch (k.toUpperCase()) {
+        case "M":
+          x = ox + tal();
+          y = oy + tal();
+          x0 = x;
+          y0 = y;
+          ud += `${P(x, y)} m
+`;
+          k = r ? "l" : "L";
+          foer = "M";
+          continue;
+        case "L":
+          x = ox + tal();
+          y = oy + tal();
+          ud += `${P(x, y)} l
+`;
+          break;
+        case "H":
+          x = ox + tal();
+          ud += `${P(x, y)} l
+`;
+          break;
+        case "V":
+          y = oy + tal();
+          ud += `${P(x, y)} l
+`;
+          break;
+        case "C":
+          kurve(ox + tal(), oy + tal(), ox + tal(), oy + tal(), ox + tal(), oy + tal());
+          break;
+        case "S": {
+          const [a, b] = /[CS]/.test(foer) ? [2 * x - cx, 2 * y - cy] : [x, y];
+          kurve(a, b, ox + tal(), oy + tal(), ox + tal(), oy + tal());
+          break;
+        }
+        case "Q": {
+          const [a, b] = [ox + tal(), oy + tal()];
+          const [g, h] = [ox + tal(), oy + tal()];
+          kurve(x + (a - x) * 2 / 3, y + (b - y) * 2 / 3, g + (a - g) * 2 / 3, h + (b - h) * 2 / 3, g, h);
+          break;
+        }
+        case "A": {
+          let rx = Math.abs(tal());
+          let ry = Math.abs(tal());
+          const v = tal() * Math.PI / 180;
+          const stor = flag();
+          const med = flag();
+          const g = ox + tal();
+          const h = oy + tal();
+          if (!rx || !ry || g === x && h === y) {
+            x = g;
+            y = h;
+            ud += `${P(x, y)} l
+`;
+            break;
+          }
+          const [co, si] = [Math.cos(v), Math.sin(v)];
+          const dx = (x - g) / 2;
+          const dy = (y - h) / 2;
+          const a = co * dx + si * dy;
+          const b = -si * dx + co * dy;
+          const l = a * a / (rx * rx) + b * b / (ry * ry);
+          if (l > 1) {
+            rx *= Math.sqrt(l);
+            ry *= Math.sqrt(l);
+          }
+          const q = Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * b * b - ry * ry * a * a) / (rx * rx * b * b + ry * ry * a * a))) * (stor === med ? -1 : 1);
+          const ca = q * rx * b / ry;
+          const cb = -q * ry * a / rx;
+          const mx = co * ca - si * cb + (x + g) / 2;
+          const my = si * ca + co * cb + (y + h) / 2;
+          const t1 = Math.atan2((b - cb) / ry, (a - ca) / rx);
+          let dt = Math.atan2((-b - cb) / ry, (-a - ca) / rx) - t1;
+          if (med && dt < 0) dt += 2 * Math.PI;
+          if (!med && dt > 0) dt -= 2 * Math.PI;
+          const antal = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9));
+          const e = dt / antal;
+          const f = 4 / 3 * Math.tan(e / 4);
+          const pt = (u, w) => [mx + co * rx * u - si * ry * w, my + si * rx * u + co * ry * w];
+          for (let j = 0; j < antal; j++) {
+            const [u1, u2] = [t1 + j * e, t1 + (j + 1) * e];
+            const [c1, s1, c2, s2] = [Math.cos(u1), Math.sin(u1), Math.cos(u2), Math.sin(u2)];
+            const slut = j === antal - 1 ? [g, h] : pt(c2, s2);
+            kurve(...pt(c1 - f * s1, s1 + f * c1), ...pt(c2 + f * s2, s2 - f * c2), ...slut);
+          }
+          break;
+        }
+        case "Z":
+          ud += "h\n";
+          x = x0;
+          y = y0;
+          break;
+        default:
+          return ud;
+      }
+      foer = k.toUpperCase();
+      if (i === start) return ud;
+    }
+    return ud;
+  }
+  function kasse(x, y, b, h, r) {
+    const q = Math.min(r, b / 2, h / 2);
+    if (q < 0.3) return `${n2(x)} ${n2(y - h)} ${n2(b)} ${n2(h)} re
+`;
+    const c = q * 0.4477;
+    const p = (...v) => v.map(n2).join(" ");
+    return `${p(x + q, y)} m ${p(x + b - q, y)} l ${p(x + b - c, y, x + b, y - c, x + b, y - q)} c ${p(x + b, y - h + q)} l ${p(x + b, y - h + c, x + b - c, y - h, x + b - q, y - h)} c ${p(x + q, y - h)} l ${p(x + c, y - h, x, y - h + c, x, y - h + q)} c ${p(x, y - q)} l ${p(x, y - c, x + c, y, x + q, y)} c h
+`;
+  }
+  function lavPdf({ css, krop, titel }) {
+    const vaert = document.createElement("div");
+    vaert.setAttribute("aria-hidden", "true");
+    vaert.style.cssText = `position:absolute;left:-10000px;top:0;width:${BREDDE}px;pointer-events:none`;
+    const rod = vaert.attachShadow({ mode: "open" });
+    rod.innerHTML = `<style>:host{all:initial}.alt{width:${BREDDE}px;color:#14191e;background:#fff;font-family:Helvetica,Arial,"Liberation Sans",sans-serif;text-align:left}${css}.ark{min-height:0;border:0}</style><div class="alt">${krop}</div>`;
+    document.body.appendChild(vaert);
+    try {
+      return tegn([...rod.querySelectorAll(".ark")], titel);
+    } finally {
+      vaert.remove();
+    }
+  }
+  function tegn(ark, titel) {
+    const laerred = document.createElement("canvas").getContext("2d");
+    const maalt = /* @__PURE__ */ new Map();
+    const skrift = (fed, str) => {
+      const n = `${fed ? "bold " : ""}100px Helvetica,Arial,"Liberation Sans",sans-serif`;
+      if (!maalt.has(n)) {
+        laerred.font = n;
+        const m = laerred.measureText("Hg");
+        maalt.set(n, m.fontBoundingBoxAscent ? m.fontBoundingBoxAscent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) : 0.81);
+      }
+      laerred.font = n;
+      return { top: maalt.get(n), bredde: (t) => laerred.measureText(t).width / 100 * str };
+    };
+    const sidenr = new Map(ark.map((a, i) => [a.id, i]));
+    const sider = ark.map((a) => {
+      const o = a.getBoundingClientRect();
+      const H = Math.max(Math.ceil(o.height), MINDST);
+      const X = (v) => v - o.left;
+      const Y = (v) => H - (v - o.top);
+      let ud = "";
+      const links = [];
+      const felt = (r, st) => {
+        if (r.width < 0.5 || r.height < 0.5) return;
+        const x = X(r.left);
+        const y = Y(r.top);
+        const rund = st.borderTopLeftRadius.includes("%") ? parseFloat(st.borderTopLeftRadius) / 100 * Math.min(r.width, r.height) : parseFloat(st.borderTopLeftRadius) || 0;
+        const bund = farve2(st.backgroundColor);
+        const kant = ["Top", "Right", "Bottom", "Left"].map((s) => ({ b: st[`border${s}Style`] === "none" ? 0 : parseFloat(st[`border${s}Width`]) || 0, f: farve2(st[`border${s}Color`]), stil: st[`border${s}Style`] }));
+        if (bund) ud += `${bund} rg ${kasse(x, y, r.width, r.height, rund)}f
+`;
+        const ens = kant.every((k) => k.b && k.b === kant[0].b && k.f === kant[0].f);
+        if (ens && kant[0].f) {
+          const w = kant[0].b;
+          ud += `q ${kant[0].f} RG ${n2(w)} w ${kant[0].stil === "dashed" ? "[4 3] 0 d " : ""}${kasse(x + w / 2, y - w / 2, r.width - w, r.height - w, Math.max(0, rund - w / 2))}S Q
+`;
+          return;
+        }
+        const [t, h, b, v] = kant;
+        if (!(t.b || h.b || b.b || v.b)) return;
+        ud += `q ${kasse(x, y, r.width, r.height, rund)}W n
+`;
+        if (t.b && t.f) ud += `${t.f} rg ${kasse(x, y, r.width, t.b, 0)}f
+`;
+        if (b.b && b.f) ud += `${b.f} rg ${kasse(x, y - r.height + b.b, r.width, b.b, 0)}f
+`;
+        if (v.b && v.f) ud += `${v.f} rg ${kasse(x, y, v.b, r.height, 0)}f
+`;
+        if (h.b && h.f) ud += `${h.f} rg ${kasse(x + r.width - h.b, y, h.b, r.height, 0)}f
+`;
+        ud += "Q\n";
+      };
+      const ord = (knude, st) => {
+        const str = parseFloat(st.fontSize);
+        const fed = Number(st.fontWeight) >= 600;
+        const f = skrift(fed, str);
+        const streg = st.textDecorationLine.includes("underline") || knude.parentElement.closest(".sidehop");
+        const skriv = (t, r) => {
+          if (!t.trim() || r.width < 0.1) return;
+          const y = Y(r.top + r.height * f.top);
+          const z = r.width / (f.bredde(t) || r.width) * 100;
+          ud += `BT ${farve2(st.color) || "0 0 0"} rg /F${fed ? 2 : 1} ${n2(str)} Tf ${n2(Math.abs(z - 100) > 0.4 ? z : 100)} Tz ${n2(X(r.left))} ${n2(y)} Td <${tilHex(t)}20> Tj ET
+`;
+          if (streg) ud += `${farve2(st.color) || "0 0 0"} rg ${kasse(X(r.left), y - str * 0.1, r.width, Math.max(0.8, str * 0.06), 0)}f
+`;
+        };
+        const omr = document.createRange();
+        for (const m of knude.data.matchAll(/\S+/g)) {
+          omr.setStart(knude, m.index);
+          omr.setEnd(knude, m.index + m[0].length);
+          const r = [...omr.getClientRects()].filter((q) => q.width > 0.1);
+          if (r.length === 1) {
+            skriv(m[0], r[0]);
+            continue;
+          }
+          for (let j = 0; j < m[0].length; j++) {
+            omr.setStart(knude, m.index + j);
+            omr.setEnd(knude, m.index + j + 1);
+            const e = omr.getClientRects()[0];
+            if (e) skriv(m[0][j], e);
+          }
+        }
+      };
+      const gaa = (el) => {
+        const st = getComputedStyle(el);
+        if (st.display === "none" || st.visibility === "hidden") return;
+        if (el.tagName.toLowerCase() === "svg") {
+          const r = el.getBoundingClientRect();
+          const f = farve2(st.fill) || farve2(st.color) || "0 0 0";
+          ud += `${f} rg
+${stiTilPdf(el.querySelector("path").getAttribute("d"), X(r.left), Y(r.top), r.width / 24)}f
+`;
+          return;
+        }
+        if (st.display !== "contents") for (const r of el === a ? [] : el.getClientRects()) felt(r, st);
+        if (el.tagName === "A") {
+          const til = el.getAttribute("href");
+          for (const r of el.getClientRects()) links.push([til, [X(r.left), Y(r.bottom), X(r.right), Y(r.top)].map(n2).join(" ")]);
+        }
+        const prik = getComputedStyle(el, "::before");
+        if (prik.content !== "none" && prik.content !== "normal" && prik.position === "absolute" && farve2(prik.backgroundColor)) {
+          const r = el.getBoundingClientRect();
+          const [b, h] = [parseFloat(prik.width), parseFloat(prik.height)];
+          ud += `${farve2(prik.backgroundColor)} rg ${kasse(X(r.left) + parseFloat(prik.left), Y(r.top) - parseFloat(prik.top), b, h, prik.borderTopLeftRadius === "0px" ? 0 : b / 2)}f
+`;
+        }
+        const klip = st.overflow === "hidden" && el !== a;
+        if (klip) {
+          const r = el.getBoundingClientRect();
+          ud += `q ${kasse(X(r.left), Y(r.top), r.width, r.height, parseFloat(st.borderTopLeftRadius) || 0)}W n
+`;
+        }
+        for (const b of el.childNodes) {
+          if (b.nodeType === 3) ord(b, st);
+          else if (b.nodeType === 1) gaa(b);
+        }
+        if (klip) ud += "Q\n";
+      };
+      gaa(a);
+      return { H, ud, links };
+    });
+    const obj = [];
+    const side = (i) => 6 + i * 2;
+    obj[1] = "<</Type/Catalog/Pages 2 0 R/Lang(da)/ViewerPreferences<</DisplayDocTitle true>>>>";
+    obj[2] = `<</Type/Pages/Count ${sider.length}/Kids[${sider.map((_, i) => `${side(i)} 0 R`).join(" ")}]>>`;
+    obj[3] = "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>";
+    obj[4] = "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>";
+    obj[5] = `<</Title<${titelHex(titel || "Nødmappe")}>>>`;
+    sider.forEach((s, i) => {
+      const noter = s.links.map(([til, r]) => {
+        const faelles = `<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${r}]`;
+        if (/^tel:\+?\d+$/.test(til)) return `${faelles}/A<</S/URI/URI(${til})>>>>`;
+        const n = sidenr.get(til.replace(/^#/, ""));
+        return n === void 0 ? "" : `${faelles}/Dest[${side(n)} 0 R/XYZ 0 ${sider[n].H} 0]>>`;
+      }).join("");
+      obj[side(i)] = `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${BREDDE} ${s.H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${side(i) + 1} 0 R/Annots[${noter}]>>`;
+      obj[side(i) + 1] = `<</Length ${s.ud.length}>>stream
+${s.ud}
+endstream`;
+    });
+    let fil = "%PDF-1.4\n";
+    const plads = [];
+    for (let i = 1; i < obj.length; i++) {
+      plads[i] = fil.length;
+      fil += `${i} 0 obj
+${obj[i]}
+endobj
+`;
+    }
+    const xref = fil.length;
+    fil += `xref
+0 ${obj.length}
+0000000000 65535 f 
+${plads.slice(1).map((v) => `${String(v).padStart(10, "0")} 00000 n 
+`).join("")}trailer
+<</Size ${obj.length}/Root 1 0 R/Info 5 0 R>>
+startxref
+${xref}
+%%EOF
+`;
+    return Uint8Array.from(fil, (t) => t.charCodeAt(0));
   }
 
   // eksempel/skabelon.json
@@ -454,15 +888,17 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
           "**Tag billeder** til forsikringen, og tør op."
         ],
         ikke: [
-          "Rør ikke rør med varmt vand. Vandet kan stå under tryk.",
+          "Rør ikke rør med varmt vand. Vandet kan være meget varmt og stå under tryk.",
           "Skru ikke noget fra hinanden."
         ],
         ring: [
           "vvs",
+          "varmevaerk",
           "vandvaerk",
           "elektriker"
         ],
         viden: [
+          "Kommer vandet fra varmeanlægget, stopper hovedhanen det måske ikke. Ring så til dem, der står for varmen.",
           "Kommer der slet intet vand i hanerne, så ring til vandværket."
         ]
       },
@@ -477,9 +913,9 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
         trin: [
           "**Kig ud.** Er der også mørkt hos naboerne?",
           "**Mørkt hos alle:** Ring til elnettet, og vent.",
-          "**Kun mørkt hos os:** Gå til eltavlen: {{felt:tavle}}. Er en kontakt slået fra, så slå den til **én gang**.",
+          "**Kun mørkt hos os:** Gå til eltavlen: {{felt:tavle}}. Er en kontakt slået fra, så slå den til **én gang**, hvis den ikke er slukket med vilje.",
           "**Slår den fra igen,** så lad den være. Ring til en elektriker.",
-          "**Hold køleskab og fryser lukket.**"
+          "**Er ingen kontakt slået fra,** så ring til elnettet eller en elektriker."
         ],
         ikke: [
           "Skru aldrig låget af tavlen. Det må kun en elektriker.",
@@ -490,6 +926,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
           "elektriker"
         ],
         viden: [
+          "Hold køleskab og fryser lukket, så holder maden sig længere.",
           "Lommelygter: {{felt:lommelygte}}"
         ]
       },
@@ -525,7 +962,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
         farve: "orange",
         trin: [
           "**Er der strøm?** Ellers gå til {{side:stroem}}.",
-          "**Kun koldt i ét rum:** Luk vinduet, og drej termostaten på radiatoren op.",
+          "**Kun koldt i ét rum:** Luk vinduet, og drej termostaten på radiatoren op. Sker der ikke noget, kan den være låst: {{felt:termostat_laas}}",
           "**Koldt i hele huset:** Find varmeanlægget: {{felt:varme_sted}}. Tag et billede af skærmen på det.",
           "**Ring til dem, der står for varmen.** Ellers ring til en VVS'er."
         ],
@@ -648,7 +1085,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
         trin: [
           "**Lys:** Brug kontakterne på væggen.",
           "**Døre:** Brug nøglen, eller drej på låsen indefra.",
-          "**Varme:** Drej på termostaten på radiatoren.",
+          "**Varme:** Drej på termostaten på radiatoren. Er den låst: {{felt:termostat_laas}}",
           "**Vent et kvarter.** Virker det stadig ikke: {{felt:ha_genstart}}"
         ],
         ikke: [
@@ -745,7 +1182,9 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
         navn: "Hvor ligger den ekstra nøgle?",
         sted: "Ekstra nøgle",
         vigtig: true,
-        svar: ""
+        svar: "",
+        kode: true,
+        hjaelp: "Skriv ikke koden til en nøgleboks."
       },
       kode_sted: {
         navn: "Hvor ligger koden til alarmen? (ikke selve koden)",
@@ -785,6 +1224,10 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
       varme_sted: {
         navn: "Hvor står varmeanlægget?",
         sted: "Varmeanlægget",
+        svar: ""
+      },
+      termostat_laas: {
+        navn: "Hvordan låser man en termostat op på radiatoren?",
         svar: ""
       },
       ventilation_sluk: {
@@ -880,7 +1323,8 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
   };
 
   // src/kort.js
-  var VERSION = "0.1.0";
+  var VERSION = "0.2.0";
+  var LAENGST = 150;
   var TYPE = "custom:husets-noedmappe";
   var netopGemt = 0;
   var GEMT = "Gemt. Husk at gemme på telefonen og printe igen.";
@@ -930,6 +1374,7 @@ h1{font-size:clamp(34px,8.5cqi,52px);line-height:1.04;font-weight:800;letter-spa
 .nr{font-size:21px;border:2px solid currentColor;border-radius:12px;padding:8px 14px;min-height:48px}
 .nr.tekst{border:0;padding:0;min-height:0;font-size:18px;text-align:left}
 .nr.tom{font-size:16px;border:1.5px dashed #a87900;background:#fff3c4;color:#3d2f00;min-height:0;padding:4px 12px}
+.navnet{font-size:18px}.flere{justify-items:start}
 .haster .nr{background:var(--roed);border-color:var(--roed);color:#fff}
 #numre .numre,.steder{background:var(--ha-card-background,var(--card-background-color,#fff));border:1px solid var(--divider-color,#cfd6dc);border-radius:14px;padding:4px 16px;display:grid;gap:0 32px}
 .adresse{display:flex;gap:12px;align-items:center;background:#fde7e4;color:#5c140e;border-radius:14px;padding:13px 16px}.adresse .ikon{font-size:30px;color:var(--roed)}.adresse small{display:block;font-size:15px}.adresse b{font-size:20px}
@@ -1011,7 +1456,11 @@ h3.afsnit{font-size:22px;margin-top:6px}
       window.removeEventListener("popstate", this._tilbage);
     }
     _fraAdresse() {
-      const id = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+      let id = "";
+      try {
+        id = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+      } catch {
+      }
       return this._findes(id) ? id : "forside";
     }
     _findes(id) {
@@ -1048,28 +1497,38 @@ h3.afsnit{font-size:22px;margin-top:6px}
         const v = this._kladde[id] ?? svar(c, id);
         const kode = lignerKode(f, v);
         return `<div class="felt${kode ? " fejl" : ""}" data-ramme="${esc(id)}"><label for="f-${esc(id)}">${esc(f.navn)}</label>
-        <textarea id="f-${esc(id)}" data-felt="${esc(id)}" rows="1" maxlength="400" autocomplete="off">${esc(v)}</textarea>
-        <p class="advar" ${kode ? "" : "hidden"}>Det ligner en kode. Skriv kun, hvor koden ligger.</p></div>`;
+        <textarea id="f-${esc(id)}" data-felt="${esc(id)}" rows="2" maxlength="${LAENGST}" autocomplete="off">${esc(v)}</textarea>
+        ${f.hjaelp ? `<small>${esc(f.hjaelp)}</small>` : ""}<p class="advar" ${kode ? "" : "hidden"}>Det ligner en kode. Skriv kun, hvor den ligger, for eksempel »Koden ligger i skabet«.</p></div>`;
       };
       const blok = (titel, l) => l.length ? `<h3 class="afsnit">${titel}</h3><div class="gruppe">${l.map(felt).join("")}</div>` : "";
       const tom = (e) => !svar(c, e[0]);
       return `<section class="ark"><header class="hoved" style="--f:${FARVER.graa}">${ikon("blyant")}<h2>Skriv det, der mangler</h2></header>
-      <p class="indled">Skriv kort, så en gæst kan forstå det. Skriv aldrig selve koderne, kun hvor de ligger.</p>
+      <p class="indled">Skriv kort, så en gæst kan forstå det. Skriv aldrig selve koderne, kun hvor de ligger. Skriver du et telefonnummer sammen med et navn, kan man trykke på nummeret og ringe op.</p>
       ${blok("Vigtigst", alle.filter((e) => tom(e) && e[1].vigtig))}${blok("Når du har tid", alle.filter((e) => tom(e) && !e[1].vigtig))}${blok("Allerede skrevet", alle.filter((e) => !tom(e)))}
       <div class="gem"><button type="button" class="knap" data-gem>${ikon("flueben")}Gem</button><span class="besked" role="status">${esc(this._besked)}</span></div></section>`;
     }
     _hent() {
+      const k = koder(this._c);
+      this._pdf = null;
+      if (!k.length) setTimeout(() => {
+        if (this._side === "hent" && this.isConnected) this._lavPdf();
+      }, 60);
       return `<section class="ark"><header class="hoved" style="--f:${FARVER.blaa}">${ikon("mobil")}<h2>Til telefon og papir</h2></header>
+      ${k.length ? `<p class="fare">${ikon("pas")}<span>Der ser ud til at stå en kode i mappen. Fjern den først: ${esc(k.join(", "))}</span></p>` : ""}
       <p class="advarsel">Denne side virker kun, når Home Assistant kører. Gem derfor mappen på telefonen, og hav den også på papir.</p>
       <h3 class="afsnit">På iPhone</h3>
-      <ol class="vej"><li>Åbn denne side i <b>Safari</b>, og tryk på <b>Gem på telefonen</b> herunder.</li>
+      <ol class="vej"><li>Tryk på <b>Gem på telefonen</b> herunder. Sker der ikke noget, så åbn siden i <b>Safari</b> i stedet for appen.</li>
         <li>Vælg <b>Gem i Arkiver</b>. Bliver du ikke spurgt, ligger filen i appen Arkiver under Overførsler.</li>
         <li>Vælg <b>På min iPhone</b>. Vælg ikke iCloud Drive, for den kan kræve internet.</li>
-        <li>Prøv den: Slå flytilstand til, og åbn filen i appen <b>Arkiver</b>.</li></ol>
+        <li>Prøv den: Slå flytilstand til, og åbn <b>noedmappe.pdf</b> i appen <b>Arkiver</b>.</li></ol>
       <h3 class="afsnit">På papir</h3>
       <p>Tryk på <b>Print mappen</b> på en computer. Vælg A4, farver og ingen margener. Mærkaterne kan klippes ud og sættes op ved tavle, vand og teknik.</p>
-      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon("mobil")}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon("print")}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon("print")}Print mærkater</button><span class="besked" role="status">${esc(this._besked)}</span></div>
+      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon("mobil")}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon("print")}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon("print")}Print mærkater</button><button type="button" class="knap lys" data-hent="html">Gem som webside</button><span class="besked" role="status">${esc(this._besked)}</span></div>
       <p class="indled">Har du rettet noget, så gem og print igen. Den gamle kopi retter ikke sig selv.</p></section>`;
+    }
+    _lavPdf() {
+      if (!this._pdf) this._pdf = new File([lavPdf(telefonDele(this._c))], "noedmappe.pdf", { type: "application/pdf" });
+      return this._pdf;
     }
     _sig(t) {
       this._besked = t;
@@ -1131,11 +1590,22 @@ h3.afsnit{font-size:22px;margin-top:6px}
       }
     }
     async _lav(hvad) {
-      if (hvad !== "telefon") {
+      if (koder(this._c).length) {
+        this._sig("Fjern koden først. Skriv kun, hvor den ligger.");
+        return;
+      }
+      if (hvad === "print" || hvad === "maerkater") {
         this._print(hvad === "print" ? trykDokument(this._c) : maerkatDokument(this._c));
         return;
       }
-      const fil = new File([telefonDokument(this._c)], "noedmappe.html", { type: "text/html" });
+      let fil;
+      try {
+        fil = hvad === "html" ? new File([telefonDokument(this._c)], "noedmappe.html", { type: "text/html" }) : this._lavPdf();
+      } catch (err) {
+        console.warn("husets-noedmappe: kunne ikke lave PDF", err);
+        this._sig("PDF-filen kunne ikke laves her. Brug »Gem som webside«, eller prøv en anden browser.");
+        return;
+      }
       try {
         if (navigator.canShare?.({ files: [fil] }) && window.matchMedia("(pointer:coarse)").matches) {
           await navigator.share({ files: [fil], title: this._c.titel || "Nødmappe" });
@@ -1152,7 +1622,7 @@ h3.afsnit{font-size:22px;margin-top:6px}
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
-      this._sig("Filen »noedmappe.html« er hentet. Skete der ikke noget, så åbn siden i Safari i stedet for appen.");
+      this._sig(`Filen »${fil.name}« er hentet. Skete der ikke noget, så åbn siden i Safari i stedet for appen.`);
     }
     _print(html) {
       document.getElementById("noedmappe-print")?.remove();
@@ -1161,9 +1631,10 @@ h3.afsnit{font-size:22px;margin-top:6px}
       f.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0";
       f.addEventListener("load", () => {
         try {
+          const lange = f.contentDocument.querySelectorAll(".ark[data-forlang]").length;
           f.contentWindow.focus();
           f.contentWindow.print();
-          this._sig("Skete der ikke noget, så åbn siden på en computer.");
+          this._sig(lange ? "Pas på: Nogle svar er så lange, at teksten bliver skåret af på papiret. Gør dem kortere, og print igen." : "Skete der ikke noget, så åbn siden på en computer.");
         } catch (err) {
           this._sig("Det kan ikke printes herfra. Åbn siden på en computer.");
         }
@@ -1209,6 +1680,7 @@ h3.afsnit{font-size:22px;margin-top:6px}
       const t = e.target.value;
       maal[sidste] = ["trin", "ikke", "viden"].includes(sidste) ? t.split("\n").map((l) => l.trim()).filter(Boolean) : t.trim();
       const fejl = tjek(ny.indhold);
+      if (lignerKode(null, t)) fejl.push("Det ligner en kode. Skriv kun, hvor den ligger.");
       e.target.setCustomValidity(fejl.join(" "));
       if (fejl.length) {
         e.target.reportValidity();

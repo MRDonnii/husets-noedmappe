@@ -149,15 +149,17 @@
     "**Tag billeder** til forsikringen, og tør op."
    ],
    "ikke": [
-    "Rør ikke rør med varmt vand. Vandet kan stå under tryk.",
+    "Rør ikke rør med varmt vand. Vandet kan være meget varmt og stå under tryk.",
     "Skru ikke noget fra hinanden."
    ],
    "ring": [
     "vvs",
+    "varmevaerk",
     "vandvaerk",
     "elektriker"
    ],
    "viden": [
+    "Kommer vandet fra varmeanlægget, stopper hovedhanen det måske ikke. Ring så til dem, der står for varmen.",
     "Kommer der slet intet vand i hanerne, så ring til vandværket."
    ]
   },
@@ -172,9 +174,9 @@
    "trin": [
     "**Kig ud.** Er der også mørkt hos naboerne?",
     "**Mørkt hos alle:** Ring til elnettet, og vent.",
-    "**Kun mørkt hos os:** Gå til eltavlen: {{felt:tavle}}. Er en kontakt slået fra, så slå den til **én gang**.",
+    "**Kun mørkt hos os:** Gå til eltavlen: {{felt:tavle}}. Er en kontakt slået fra, så slå den til **én gang**, hvis den ikke er slukket med vilje.",
     "**Slår den fra igen,** så lad den være. Ring til en elektriker.",
-    "**Hold køleskab og fryser lukket.**"
+    "**Er ingen kontakt slået fra,** så ring til elnettet eller en elektriker."
    ],
    "ikke": [
     "Skru aldrig låget af tavlen. Det må kun en elektriker.",
@@ -185,6 +187,7 @@
     "elektriker"
    ],
    "viden": [
+    "Hold køleskab og fryser lukket, så holder maden sig længere.",
     "Lommelygter: {{felt:lommelygte}}"
    ]
   },
@@ -220,7 +223,7 @@
    "farve": "orange",
    "trin": [
     "**Er der strøm?** Ellers gå til {{side:stroem}}.",
-    "**Kun koldt i ét rum:** Luk vinduet, og drej termostaten på radiatoren op.",
+    "**Kun koldt i ét rum:** Luk vinduet, og drej termostaten på radiatoren op. Sker der ikke noget, kan den være låst: {{felt:termostat_laas}}",
     "**Koldt i hele huset:** Find varmeanlægget: {{felt:varme_sted}}. Tag et billede af skærmen på det.",
     "**Ring til dem, der står for varmen.** Ellers ring til en VVS'er."
    ],
@@ -343,7 +346,7 @@
    "trin": [
     "**Lys:** Brug kontakterne på væggen.",
     "**Døre:** Brug nøglen, eller drej på låsen indefra.",
-    "**Varme:** Drej på termostaten på radiatoren.",
+    "**Varme:** Drej på termostaten på radiatoren. Er den låst: {{felt:termostat_laas}}",
     "**Vent et kvarter.** Virker det stadig ikke: {{felt:ha_genstart}}"
    ],
    "ikke": [
@@ -440,7 +443,9 @@
    "navn": "Hvor ligger den ekstra nøgle?",
    "sted": "Ekstra nøgle",
    "vigtig": true,
-   "svar": ""
+   "svar": "",
+   "kode": true,
+   "hjaelp": "Skriv ikke koden til en nøgleboks."
   },
   "kode_sted": {
    "navn": "Hvor ligger koden til alarmen? (ikke selve koden)",
@@ -480,6 +485,10 @@
   "varme_sted": {
    "navn": "Hvor står varmeanlægget?",
    "sted": "Varmeanlægget",
+   "svar": ""
+  },
+  "termostat_laas": {
+   "navn": "Hvordan låser man en termostat op på radiatoren?",
    "svar": ""
   },
   "ventilation_sluk": {
