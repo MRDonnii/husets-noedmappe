@@ -107,6 +107,361 @@
     return /\d(?:[\s.,/-]{0,2}\d){3,}/.test(t);
   }
 
+  // src/hjaelp.js
+  var BLAA = "#1557a0";
+  var esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var ikon = (navn) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONER[navn] || IKONER.spoerg}"/></svg>`;
+  var svar = (c, id) => String(c.felter?.[id]?.svar ?? "").trim();
+  var telLink = (nr) => String(nr ?? "").replace(/(?!^\+)[^\d]/g, "");
+  var PROBLEMER = [
+    { id: "internet", ikon: "internet", titel: "Internettet virker ikke" },
+    { id: "lys", ikon: "lys", titel: "Lyset eller kontakterne reagerer ikke" },
+    { id: "varme", ikon: "varme", titel: "Her er koldt (varmen)" },
+    { id: "ha", ikon: "skaerm", titel: "Home Assistant eller skærmen virker ikke" },
+    { id: "andet", ikon: "spoerg", titel: "Noget andet" }
+  ];
+  var PROBLEM_KORT = {
+    internet: { side: "internet", ids: ["voksen1", "voksen2", "internetselskab"] },
+    lys: { side: "lys", ids: ["voksen1", "voksen2", "elektriker", "elnet"] },
+    varme: { side: "varme", ids: ["voksen1", "voksen2", "varmevaerk", "vvs"] },
+    ha: { side: "ha", ids: ["voksen1", "voksen2"] },
+    andet: { side: null, ids: ["voksen1", "voksen2", "nabo"] }
+  };
+  function harHjaelp(c) {
+    return Boolean(c?.hjaelp && Array.isArray(c.hjaelp.adresser) && c.hjaelp.adresser.some((a) => String(a || "").trim()));
+  }
+  function hjaelpKonfig(c, form) {
+    const adresser = (c?.hjaelp?.adresser || []).map((a) => String(a || "").trim().replace(/\/+$/, "")).filter(Boolean);
+    const token = String(c?.hjaelp?.token || "");
+    const sider = Array.isArray(c?.sider) ? c.sider : [];
+    const alleNumre = Array.isArray(c?.numre) ? c.numre : [];
+    const hentNummer = (id) => {
+      const post = alleNumre.find((n) => n.id === id);
+      if (!post) return null;
+      const raa = String((post.felt ? svar(c, post.felt) : post.nummer) || "").trim();
+      const fundet = findNumre(raa);
+      if (!fundet.length) return null;
+      return {
+        navn: post.navn,
+        hvem: fundet.length > 1 ? raa : udenNumre(raa),
+        numre: fundet.map((f) => ({ vis: f.vis, tel: telLink(f.nr) }))
+      };
+    };
+    const problemer = {};
+    for (const [pid, ops] of Object.entries(PROBLEM_KORT)) {
+      const s = ops.side ? sider.find((q) => q.id === ops.side) : null;
+      const numre = ops.ids.map(hentNummer).filter(Boolean);
+      if (!numre.length) {
+        for (const n of alleNumre) {
+          if (["112", "politi", "gift"].includes(n.id)) continue;
+          const h = hentNummer(n.id);
+          if (h) numre.push(h);
+          if (numre.length >= 2) break;
+        }
+      }
+      problemer[pid] = {
+        side: s ? { id: s.id, titel: s.kort || s.titel } : null,
+        numre
+      };
+    }
+    return { adresser, token, form, problemer };
+  }
+  function hjaelpHtml(c, x) {
+    const knapper = PROBLEMER.map((p) => `<button type="button" class="ai-knap" data-ai-problem="${esc(p.id)}"><span class="kikon">${ikon(p.ikon)}</span><span class="ktekst"><b>${esc(p.titel)}</b></span><span class="kside">${ikon("pil")}</span></button>`).join("");
+    const fod2 = x.form === "kort" ? "" : `<footer class="fod"><a class="tilforside" href="#forside">${ikon("tilbage")}Til forsiden</a><span>${esc(c.titel || "Nødmappe")}</span><span>Opdateret ${esc(c.opdateret || "")}</span></footer>`;
+    return `<section class="ark" id="hjaelp">
+    <header class="hoved" style="--f:${BLAA}">${ikon("spoerg")}<h2>Spørg husets AI om hjælp</h2></header>
+    <p class="ai-intro">Tryk på det, der driller. Husets AI tjekker systemerne og forklarer fejlen. Intet bliver ændret, før du trykker »Prøv det«.</p>
+    <p class="ai-note">${ikon("info")}<span>Virker kun når strøm, server og husets wifi kører.</span></p>
+    <div class="ai-valg">${knapper}</div>
+    <div class="ai-andet" hidden>
+      <label for="ai-skrevet">Beskriv kort hvad der driller (valgfrit, maks 200 tegn)</label>
+      <textarea id="ai-skrevet" maxlength="200" rows="2" placeholder="Fx: Stikkontakten i bryggerset virker ikke"></textarea>
+      <div class="ai-andet-bund"><span class="ai-taeller">0 / 200</span><button type="button" class="knap" data-ai-undersoeg>${ikon("spoerg")}Undersøg</button></div>
+    </div>
+    <div class="ai-resultat" aria-live="polite"></div>
+    ${fod2}
+  </section>`;
+  }
+  var HJAELP_CSS = `
+.ai-genvej{display:flex;align-items:center;gap:14px;width:100%;min-height:70px;border-radius:16px;background:var(--ha-card-background,var(--card-background-color,#fff));border:2px solid var(--f,#1557a0);overflow:hidden;padding:0 12px 0 0;text-decoration:none;color:inherit;margin-top:12px;transition:transform .12s ease}
+.ai-genvej:active{transform:scale(.985)}
+.ai-genvej .kikon{align-self:stretch;width:62px;flex:none;display:grid;place-items:center;background:var(--f,#1557a0);color:#fff}
+.ai-genvej .kikon .ikon{font-size:32px}
+.ai-genvej .ktekst{flex:1;min-width:0;padding:10px 0}
+.ai-genvej .ktekst b{display:block;font-size:19px;font-weight:800;line-height:1.18}
+.ai-genvej .ktekst small{display:block;font-size:14.5px;line-height:1.25;color:var(--secondary-text-color,#52606c);margin-top:2px}
+.ai-genvej .kside{display:flex;align-items:center;color:var(--f,#1557a0)}
+.ai-genvej .kside .ikon{font-size:28px}
+.ai-intro{font-size:19px;line-height:1.4;font-weight:600}
+.ai-note{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--secondary-text-color,#52606c);background:var(--secondary-background-color,#eef2f5);border-radius:12px;padding:10px 14px}
+.ai-note .ikon{font-size:20px;flex:none}
+.ai-valg{display:grid;gap:10px;grid-template-columns:1fr}
+.ai-knap{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-radius:16px;background:var(--ha-card-background,var(--card-background-color,#fff));border:2px solid var(--divider-color,#cfd6dc);overflow:hidden;padding:0 12px 0 0;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+.ai-knap:active{transform:scale(.985)}
+.ai-knap.aktiv{border-color:#1557a0;box-shadow:0 0 0 2px rgba(21,87,160,.18)}
+.ai-knap .kikon{align-self:stretch;width:58px;flex:none;display:grid;place-items:center;background:#1557a0;color:#fff}
+.ai-knap .kikon .ikon{font-size:30px}
+.ai-knap .ktekst{flex:1;min-width:0;padding:10px 0}
+.ai-knap .ktekst b{display:block;font-size:18px;font-weight:800;line-height:1.2}
+.ai-knap .kside .ikon{font-size:26px;color:var(--secondary-text-color,#52606c)}
+.ai-knap[disabled]{opacity:.6;cursor:default}
+.ai-andet{display:grid;gap:8px;background:var(--secondary-background-color,#eef2f5);border-radius:14px;padding:14px}
+.ai-andet[hidden]{display:none}
+.ai-andet label,.ai-besked-boks label{font-weight:700;font-size:16px}
+.ai-andet textarea,.ai-besked-boks textarea{width:100%;font:inherit;font-size:17px;color:var(--primary-text-color,#14191e);background:var(--ha-card-background,var(--card-background-color,#fff));border:2px solid var(--divider-color,#aab4bd);border-radius:12px;padding:10px 12px;resize:vertical;min-height:58px;line-height:1.35}
+.ai-andet-bund{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-taeller{font-size:14px;color:var(--secondary-text-color,#52606c);font-variant-numeric:tabular-nums}
+.ai-resultat{display:grid;gap:14px}
+.ai-boks{border-radius:16px;padding:16px;background:var(--ha-card-background,var(--card-background-color,#fff));border:1px solid var(--divider-color,#cfd6dc);display:grid;gap:12px}
+.ai-boks.ai-vent{display:flex;align-items:center;gap:12px;background:var(--secondary-background-color,#eef2f5);font-weight:700;font-size:18px}
+.ai-boks.ai-fejl-boks{background:#fde7e4;color:#6d1a14;border:2px solid #b3261e}
+.ai-boks.ai-fejl-boks h3{font-size:20px;font-weight:800}
+.ai-prik-puls{width:14px;height:14px;border-radius:50%;background:#1557a0;flex:none;animation:ai-puls 1.1s ease-in-out infinite}
+@keyframes ai-puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.ai-maerkater{display:flex;flex-wrap:wrap;gap:8px}
+.ai-maerke{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;border-radius:999px;padding:4px 11px;background:#eef2f5;color:#1f2b35}
+.ai-maerke.hoej{background:#e4f3e8;color:#174a29}
+.ai-maerke.middel{background:#fff3c4;color:#3d2f00}
+.ai-maerke.usikker{background:#fde7e4;color:#7d1a13}
+.ai-forklaring{font-size:20px;line-height:1.45;font-weight:500}
+.ai-tjek{display:grid;gap:8px;border-top:1px solid var(--divider-color,#cfd6dc);padding-top:12px}
+.ai-tjek li{display:flex;align-items:baseline;gap:10px;font-size:16px;line-height:1.35}
+.ai-prik{width:12px;height:12px;border-radius:50%;flex:none;transform:translateY(1px)}
+.ai-prik.ok{background:#256b3c}
+.ai-prik.fejl{background:#b3261e}
+.ai-tjek-status{color:var(--secondary-text-color,#52606c)}
+.ai-forslag{border-radius:14px;padding:15px;background:#eef4fb;border:2px solid #1557a0;display:grid;gap:10px}
+.ai-forslag h3{font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:#1557a0;font-weight:800}
+.ai-forslag b{font-size:19px;line-height:1.25}
+.ai-forslag p{font-size:17px;line-height:1.4}
+.ai-efter-boks{border-radius:14px;padding:14px 16px;display:grid;gap:8px;font-size:18px;line-height:1.4}
+.ai-efter-boks.ok{background:#e4f3e8;color:#174a29;border:2px solid #256b3c}
+.ai-efter-boks.fejl{background:#fff3c4;color:#3d2f00;border:2px solid #a87900}
+.ai-auto-besked{font-weight:700}
+.ai-hjaelp-videre{display:grid;gap:12px;border-top:1px solid var(--divider-color,#cfd6dc);padding-top:12px}
+.ai-hjaelp-videre h4{font-size:18px;font-weight:800}
+.ai-besked-boks{display:grid;gap:8px}
+.ai-besked-status{font-weight:700;font-size:16px}
+.ai-links{display:flex;flex-wrap:wrap;gap:9px}
+.ai-ring{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:8px 14px;border-radius:12px;border:2px solid #14191e;background:var(--ha-card-background,var(--card-background-color,#fff));color:inherit;text-decoration:none}
+.ai-ring b{font-size:15px;line-height:1.15}
+.ai-ring span{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.knap{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:14px;background:#1557a0;color:#fff;font:inherit;font-weight:800;font-size:18px;border:0;text-decoration:none;cursor:pointer}
+.knap.lys{background:var(--secondary-background-color,#eef2f5);color:#14191e}
+.knap[disabled]{opacity:.55;cursor:default}
+@media (min-width:640px){.ai-valg{grid-template-columns:1fr 1fr}}
+`;
+  function hjaelpKlient(rod, cfg) {
+    const sektion = rod.querySelector("#hjaelp");
+    if (!sektion || !cfg || !Array.isArray(cfg.adresser) || !cfg.adresser.length) return;
+    const resultatEl = sektion.querySelector(".ai-resultat");
+    const andetEl = sektion.querySelector(".ai-andet");
+    const skrevetEl = sektion.querySelector("#ai-skrevet");
+    const taellerEl = sektion.querySelector(".ai-taeller");
+    const knapper = [...sektion.querySelectorAll("[data-ai-problem]")];
+    let aktivtProblem = "";
+    let skrevetTekst = "";
+    let aktivAdresse = "";
+    let optaget = false;
+    const escH = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const kildeTekst = (k) => {
+      const s = String(k || "").trim();
+      if (!s) return "";
+      if (/lokal|local|ollama/i.test(s)) return "Lokal AI";
+      if (/gemini/i.test(s)) return "Gemini";
+      if (/regel|regler|rule/i.test(s)) return "Faste regler";
+      return s;
+    };
+    const sikkerhedInfo = (v) => {
+      const s = String(v || "").trim();
+      if (!s) return null;
+      if (/h[oø]j|high/i.test(s)) return { tekst: "Høj sikkerhed", kl: "hoej" };
+      if (/middel|medium/i.test(s)) return { tekst: "Middel sikkerhed", kl: "middel" };
+      if (/usikker|lav|low|uncertain/i.test(s)) return { tekst: "Usikker", kl: "usikker" };
+      return { tekst: s, kl: "middel" };
+    };
+    const setOptaget = (v) => {
+      optaget = v;
+      knapper.forEach((b) => {
+        b.disabled = v;
+      });
+      const u = sektion.querySelector("[data-ai-undersoeg]");
+      if (u) u.disabled = v;
+    };
+    const postJson = async (sti, body, timeoutMs) => {
+      const liste2 = aktivAdresse && sti !== "/api/undersoeg" ? [aktivAdresse, ...cfg.adresser.filter((a) => a !== aktivAdresse)] : [...cfg.adresser];
+      let sidsteFejl = new Error("Ingen adresse svarede");
+      for (const base of liste2) {
+        const ctrl = globalThis.AbortController ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 25e3) : null;
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (cfg.token) headers["X-Noedhjaelp-Token"] = cfg.token;
+          const opt = { method: "POST", headers, body: JSON.stringify(body) };
+          if (ctrl) opt.signal = ctrl.signal;
+          const res = await fetch(base + sti, opt);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          aktivAdresse = base;
+          return data;
+        } catch (err) {
+          sidsteFejl = err;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      throw sidsteFejl;
+    };
+    const fejlForklaring = (err) => {
+      const erHttps = Boolean(globalThis.location && globalThis.location.protocol === "https:");
+      const kunHttp = cfg.adresser.every((a) => /^http:\/\//i.test(a));
+      if (erHttps && kunHttp) {
+        return "Du åbner sandsynligvis siden over en sikker forbindelse udefra (HTTPS), hvor browseren blokerer direkte kald til husets lokale server, eller du er ikke på husets wifi.";
+      }
+      if (err && err.name === "AbortError") {
+        return "AI-hjælpen svarede ikke i tide. Serveren eller husets wifi kan være nede.";
+      }
+      return "Det kan skyldes, at strømmen, serveren eller husets wifi er nede, eller at telefonen ikke er på husets wifi.";
+    };
+    const linksHtml = (problem) => {
+      const ops = cfg.problemer && (cfg.problemer[problem] || cfg.problemer.andet) || {};
+      const ring = (ops.numre || []).map((n) => (n.numre || []).map((nr) => `<a class="ai-ring" href="tel:${escH(nr.tel)}"><b>${escH(n.navn)}</b><span>${escH(n.hvem ? `${n.hvem} · ` : "")}${escH(nr.vis)}</span></a>`).join("")).join("");
+      const genvej = (id, tekst2) => cfg.form === "kort" ? `<button type="button" class="knap lys" data-side="${escH(id)}">${escH(tekst2)}</button>` : `<a class="knap lys" href="#${escH(id)}">${escH(tekst2)}</a>`;
+      const sider = [ops.side ? genvej(ops.side.id, `Se siden: ${ops.side.titel}`) : "", genvej("numre", "Vigtige numre")].filter(Boolean).join("");
+      return `<div class="ai-links">${ring}${sider}</div>`;
+    };
+    const beskedBoksHtml = (problem, primaer) => `<div class="ai-hjaelp-videre">
+    <h4>${primaer ? "Få hjælp" : "Har du stadig brug for hjælp?"}</h4>
+    <div class="ai-besked-boks">
+      <label for="ai-besked-tekst">Ekstra besked (valgfri, maks 200 tegn)</label>
+      <textarea id="ai-besked-tekst" maxlength="200" rows="2" placeholder="Skriv kort, hvis nogen skal vide noget ekstra">${escH(skrevetTekst)}</textarea>
+      <button type="button" class="knap ${primaer ? "" : "lys"}" data-ai-giv-besked>Send besked om hjælp</button>
+      <p class="ai-besked-status" role="status"></p>
+    </div>
+    ${linksHtml(problem)}
+  </div>`;
+    const tegnSvar = (data, problem) => {
+      const kilde = kildeTekst(data?.kilde);
+      const sikk = sikkerhedInfo(data?.sikkerhed);
+      const maerkater = [
+        kilde ? `<span class="ai-maerke">${escH(kilde)}</span>` : "",
+        sikk ? `<span class="ai-maerke ${escH(sikk.kl)}">${escH(sikk.tekst)}</span>` : ""
+      ].filter(Boolean).join("");
+      const tjek2 = Array.isArray(data?.tjek_oversigt) && data.tjek_oversigt.length ? `<ul class="ai-tjek">${data.tjek_oversigt.map((t) => {
+        const ok = t?.ok !== false && String(t?.status || "").toLowerCase() !== "fejl";
+        return `<li><span class="ai-prik ${ok ? "ok" : "fejl"}" aria-hidden="true"></span><div><b>${escH(t?.navn || t?.titel || "Tjek")}</b>${t?.status ? ` <span class="ai-tjek-status">— ${escH(t.status)}</span>` : ""}</div></li>`;
+      }).join("")}</ul>` : "";
+      const harForslag = Boolean(data?.forslag && data?.godkend_token);
+      const forslagHtml = harForslag ? `<div class="ai-forslag">
+          <h3>Foreslået løsning</h3>
+          <b>${escH(data.forslag.titel || "Sikker handling")}</b>
+          ${data.forslag.tekst || data.forslag.beskrivelse ? `<p>${escH(data.forslag.tekst || data.forslag.beskrivelse)}</p>` : ""}
+          <div><button type="button" class="knap" data-ai-udfoer="${escH(data.godkend_token)}">Prøv det</button></div>
+        </div>` : "";
+      resultatEl.innerHTML = `<div class="ai-boks">
+      ${maerkater ? `<div class="ai-maerkater">${maerkater}</div>` : ""}
+      <p class="ai-forklaring">${escH(data?.forklaring || data?.tekst || "Tjekket er færdigt.")}</p>
+      ${tjek2}
+      ${forslagHtml}
+      <div class="ai-efter"></div>
+      ${beskedBoksHtml(problem, !harForslag)}
+    </div>`;
+    };
+    const koerUndersoeg = async (problem, skrevet) => {
+      if (optaget) return;
+      setOptaget(true);
+      resultatEl.innerHTML = '<div class="ai-boks ai-vent"><span class="ai-prik-puls" aria-hidden="true"></span><span>Tjekker huset og spørger lokal AI...</span></div>';
+      resultatEl.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+      try {
+        const data = await postJson("/api/undersoeg", { problem, skrevet }, 25e3);
+        tegnSvar(data, problem);
+      } catch (err) {
+        resultatEl.innerHTML = `<div class="ai-boks ai-fejl-boks">
+        <h3>AI-hjælpen kunne ikke nås lige nu</h3>
+        <p>${escH(fejlForklaring(err))}</p>
+        <p>Brug siderne her i nødmappen eller papirmappen i stedet.</p>
+        ${linksHtml(problem)}
+      </div>`;
+      } finally {
+        setOptaget(false);
+      }
+    };
+    if (skrevetEl && taellerEl) {
+      skrevetEl.addEventListener("input", () => {
+        taellerEl.textContent = `${skrevetEl.value.length} / 200`;
+      });
+    }
+    sektion.addEventListener("click", async (e) => {
+      const pBtn = e.target.closest?.("[data-ai-problem]");
+      if (pBtn) {
+        const id = pBtn.dataset.aiProblem;
+        knapper.forEach((b) => b.classList.toggle("aktiv", b === pBtn));
+        aktivtProblem = id;
+        if (id === "andet") {
+          if (andetEl) andetEl.hidden = false;
+          skrevetEl?.focus();
+        } else {
+          if (andetEl) andetEl.hidden = true;
+          skrevetTekst = "";
+          await koerUndersoeg(id, "");
+        }
+        return;
+      }
+      const uBtn = e.target.closest?.("[data-ai-undersoeg]");
+      if (uBtn) {
+        skrevetTekst = String(skrevetEl?.value || "").trim().slice(0, 200);
+        aktivtProblem = "andet";
+        await koerUndersoeg("andet", skrevetTekst);
+        return;
+      }
+      const udfBtn = e.target.closest?.("[data-ai-udfoer]");
+      if (udfBtn && !udfBtn.disabled) {
+        const godkend_token = udfBtn.dataset.aiUdfoer;
+        const efterEl = resultatEl.querySelector(".ai-efter");
+        udfBtn.disabled = true;
+        if (efterEl) efterEl.innerHTML = '<div class="ai-boks ai-vent"><span class="ai-prik-puls" aria-hidden="true"></span><span>Prøver løsningen og tjekker igen...</span></div>';
+        try {
+          const res = await postJson("/api/udfoer", { godkend_token }, 3e4);
+          const hjalp = res?.hjalp !== false && res?.ok !== false;
+          const autoBesked = Boolean(res?.besked_sendt || res?.notificeret || res?.sendt_besked);
+          const tekst2 = res?.efter_tekst || (hjalp ? "Løsningen blev udført, og det ser ud til at virke igen." : "Løsningen hjalp desværre ikke.");
+          if (efterEl) {
+            efterEl.innerHTML = `<div class="ai-efter-boks ${hjalp ? "ok" : "fejl"}">
+            <p>${escH(tekst2)}</p>
+            ${!hjalp && autoBesked ? '<p class="ai-auto-besked">Der blev automatisk sendt besked om hjælp.</p>' : ""}
+          </div>`;
+          }
+          if (!hjalp) {
+            const gBtn = resultatEl.querySelector("[data-ai-giv-besked]");
+            if (gBtn) gBtn.classList.remove("lys");
+          }
+        } catch (err) {
+          udfBtn.disabled = false;
+          if (efterEl) {
+            efterEl.innerHTML = `<div class="ai-efter-boks fejl"><p>${escH(fejlForklaring(err))} Brug siderne i nødmappen eller ring om hjælp.</p></div>`;
+          }
+        }
+        return;
+      }
+      const beskedBtn = e.target.closest?.("[data-ai-giv-besked]");
+      if (beskedBtn && !beskedBtn.disabled) {
+        const statusEl = resultatEl.querySelector(".ai-besked-status");
+        const beskedFelt = resultatEl.querySelector("#ai-besked-tekst");
+        const besked = String(beskedFelt?.value ?? skrevetTekst ?? "").trim().slice(0, 200);
+        beskedBtn.disabled = true;
+        if (statusEl) statusEl.textContent = "Sender besked...";
+        try {
+          const res = await postJson("/api/giv_besked", { problem: aktivtProblem || "andet", besked }, 15e3);
+          if (statusEl) statusEl.textContent = res?.tekst || "Besked om hjælp er sendt.";
+        } catch (err) {
+          beskedBtn.disabled = false;
+          if (statusEl) statusEl.textContent = "Beskeden kunne ikke sendes lige nu. Ring i stedet på et af numrene nedenfor.";
+        }
+      }
+    });
+  }
+
   // src/skabelon.js
   var FARVER = {
     roed: "#b3261e",
@@ -118,15 +473,15 @@
     graa: "#46535f",
     tyrkis: "#0b6b70"
   };
-  var esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  var ikon = (navn) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONER[navn] || IKONER.spoerg}"/></svg>`;
+  var esc2 = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var ikon2 = (navn) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKONER[navn] || IKONER.spoerg}"/></svg>`;
   var farve = (f) => FARVER[f] || FARVER.graa;
   var liste = (v) => Array.isArray(v) ? v : [];
-  var telLink = (nr) => String(nr ?? "").replace(/(?!^\+)[^\d]/g, "");
-  var svar = (c, id) => String(c.felter?.[id]?.svar ?? "").trim();
-  var mangler = (c) => Object.entries(c.felter || {}).filter(([id]) => !svar(c, id)).map(([id, f]) => ({ id, ...f }));
+  var telLink2 = (nr) => String(nr ?? "").replace(/(?!^\+)[^\d]/g, "");
+  var svar2 = (c, id) => String(c.felter?.[id]?.svar ?? "").trim();
+  var mangler = (c) => Object.entries(c.felter || {}).filter(([id]) => !svar2(c, id)).map(([id, f]) => ({ id, ...f }));
   function koder(c) {
-    const ud = Object.entries(c.felter || {}).filter(([id, f]) => lignerKode(f, svar(c, id))).map(([, f]) => f.navn);
+    const ud = Object.entries(c.felter || {}).filter(([id, f]) => lignerKode(f, svar2(c, id))).map(([, f]) => f.navn);
     const gaa = (v) => typeof v === "string" ? lignerKode(null, v) : v && typeof v === "object" ? Object.values(v).some(gaa) : false;
     liste(c.sider).filter(gaa).forEach((s) => ud.push(`Siden "${s.titel}"`));
     if (gaa(liste(c.numre))) ud.push("Vigtige numre");
@@ -163,58 +518,62 @@
     }
     return [...new Set(fejl)];
   }
-  var hop = (x, id, indre, klasse = "") => x.form === "kort" ? `<button type="button" class="${klasse}" data-side="${esc(id)}">${indre}</button>` : `<a class="${klasse}" href="#${esc(id)}">${indre}</a>`;
+  var hop = (x, id, indre, klasse = "") => x.form === "kort" ? `<button type="button" class="${klasse}" data-side="${esc2(id)}">${indre}</button>` : `<a class="${klasse}" href="#${esc2(id)}">${indre}</a>`;
   function tekst(c, x, raa) {
     const tal = sidetal(c);
-    return esc(raa).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\{\{side:([\w-]+)\}\}/g, (_, id) => hop(x, id, x.form === "kort" ? `»${esc(liste(c.sider).find((q) => q.id === id)?.kort || id)}«` : `side ${tal[id] ?? "?"}`, "sidehop")).replace(/\{\{felt:([\w-]+)\}\}/g, (_, id) => {
-      const s = svar(c, id);
+    return esc2(raa).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\{\{side:([\w-]+)\}\}/g, (_, id) => hop(x, id, x.form === "kort" ? `»${esc2(liste(c.sider).find((q) => q.id === id)?.kort || id)}«` : `side ${tal[id] ?? "?"}`, "sidehop")).replace(/\{\{felt:([\w-]+)\}\}/g, (_, id) => {
+      const s = svar2(c, id);
       if (s) return `<span class="svar">${telGoer(s)}</span>`;
-      return `<span class="udfyld"><b>Udfyld:</b> ${esc(c.felter?.[id]?.navn || id)}</span>`;
+      return `<span class="udfyld"><b>Udfyld:</b> ${esc2(c.felter?.[id]?.navn || id)}</span>`;
     });
   }
   function telGoer(s) {
     let ud = "";
     let naaet = 0;
     for (const n of findNumre(s)) {
-      ud += `${esc(s.slice(naaet, n.fra))}<a class="tel" href="tel:${telLink(n.nr)}">${esc(n.vis)}</a>`;
+      ud += `${esc2(s.slice(naaet, n.fra))}<a class="tel" href="tel:${telLink2(n.nr)}">${esc2(n.vis)}</a>`;
       naaet = n.til;
     }
-    return ud + esc(s.slice(naaet));
+    return ud + esc2(s.slice(naaet));
   }
   function nummerRaekke(c, x, n, stor) {
-    const nr = String((n.felt ? svar(c, n.felt) : n.nummer) || "").trim();
+    const nr = String((n.felt ? svar2(c, n.felt) : n.nummer) || "").trim();
     const h = n.haster ? " haster" : "";
     const numre = findNumre(nr);
-    const knap = (t) => `<a class="nr" href="tel:${telLink(t.nr)}">${ikon("telefon")}<span>${esc(t.vis)}</span></a>`;
+    const knap = (t) => `<a class="nr" href="tel:${telLink2(t.nr)}">${ikon2("telefon")}<span>${esc2(t.vis)}</span></a>`;
     let hoejre = '<span class="nr tom"><b>Udfyld</b></span>';
     let hvem = "";
     if (numre.length) {
       hoejre = numre.length > 1 ? `<span class="flere">${numre.map(knap).join("")}</span>` : knap(numre[0]);
       hvem = numre.length > 1 ? nr : udenNumre(nr);
-    } else if (nr) hoejre = `<span class="nr tekst"><span>${esc(nr)}</span></span>`;
-    return `<li class="nummer${h}${stor ? " stor" : ""}"><span class="hvem"><b>${esc(n.navn)}</b>${hvem ? `<span class="navnet">${esc(hvem)}</span>` : ""}${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ""}</span>${hoejre}</li>`;
+    } else if (nr) hoejre = `<span class="nr tekst"><span>${esc2(nr)}</span></span>`;
+    return `<li class="nummer${h}${stor ? " stor" : ""}"><span class="hvem"><b>${esc2(n.navn)}</b>${hvem ? `<span class="navnet">${esc2(hvem)}</span>` : ""}${n.note ? `<small>${tekst(c, x, n.note)}</small>` : ""}</span>${hoejre}</li>`;
   }
-  var hoved = (c, x, id, titel, ik, f) => `<header class="hoved" style="--f:${farve(f)}">${ikon(ik)}<h2>${esc(titel)}</h2><span class="sidetal"><small>Side</small>${sidetal(c)[id]}</span></header>`;
-  var fod = (c, x) => x.form === "kort" ? "" : `<footer class="fod">${hop(x, "forside", `${ikon("tilbage")}Til forsiden`, "tilforside")}<span>${esc(c.titel || "Nødmappe")}</span><span>Opdateret ${esc(c.opdateret || "")}</span></footer>`;
+  var hoved = (c, x, id, titel, ik, f) => `<header class="hoved" style="--f:${farve(f)}">${ikon2(ik)}<h2>${esc2(titel)}</h2><span class="sidetal"><small>Side</small>${sidetal(c)[id]}</span></header>`;
+  var fod = (c, x) => x.form === "kort" ? "" : `<footer class="fod">${hop(x, "forside", `${ikon2("tilbage")}Til forsiden`, "tilforside")}<span>${esc2(c.titel || "Nødmappe")}</span><span>Opdateret ${esc2(c.opdateret || "")}</span></footer>`;
   function forsideHtml(c, x) {
     const tal = sidetal(c);
     const knapper = liste(c.sider).map((s) => hop(
       x,
       s.id,
-      `<span class="kikon">${ikon(s.ikon)}</span><span class="ktekst"><b>${esc(s.kort || s.titel)}</b>${s.under ? `<small>${esc(s.under)}</small>` : ""}</span><span class="kside">${x.form === "kort" ? ikon("pil") : tal[s.id]}</span>`,
+      `<span class="kikon">${ikon2(s.ikon)}</span><span class="ktekst"><b>${esc2(s.kort || s.titel)}</b>${s.under ? `<small>${esc2(s.under)}</small>` : ""}</span><span class="kside">${x.form === "kort" ? ikon2("pil") : tal[s.id]}</span>`,
       "valg"
     ).replace('class="valg"', `class="valg" style="--f:${farve(s.farve)}"`)).join("");
+    const aiGenvej = x.form === "telefon" && !x.udenInteraktivHjaelp && harHjaelp(c) ? `<a class="ai-genvej" href="#hjaelp" style="--f:${farve("blaa")}"><span class="kikon">${ikon2("spoerg")}</span><span class="ktekst"><b>Spørg husets AI om hjælp</b><small>Finder fejlen og foreslår én sikker løsning — virker også uden internet</small></span><span class="kside">${ikon2("pil")}</span></a>` : "";
+    const aiInfo = x.form === "tryk" || x.udenInteraktivHjaelp ? `<div class="ai-info">${ikon2("info")}<span><b>Hjælp fra husets AI:</b> Knapperne i Home Assistant og i telefonfilen virker, så længe strøm, server og husets wifi kører — også når internettet er nede. Er strømmen eller wifi nede, så brug denne mappe.</span></div>` : "";
     return `<section class="ark forside" id="forside">
-    <div class="top"><p class="over">${esc(c.titel || "Nødmappe")}</p><h1>Hvad er der galt?</h1></div>
-    <a class="et12" href="tel:112">${ikon("telefon")}<span><b>Fare, brand eller tilskadekomne: ring 112 først</b>${c.adresse ? `<small>Sig adressen: ${tekst(c, x, c.adresse)}</small>` : ""}</span></a>
+    <div class="top"><p class="over">${esc2(c.titel || "Nødmappe")}</p><h1>Hvad er der galt?</h1></div>
+    <a class="et12" href="tel:112">${ikon2("telefon")}<span><b>Fare, brand eller tilskadekomne: ring 112 først</b>${c.adresse ? `<small>Sig adressen: ${tekst(c, x, c.adresse)}</small>` : ""}</span></a>
     <nav class="valgene">${knapper}</nav>
-    <div class="ekstra">${hop(x, "numre", `${ikon("telefon")}<span>Vigtige numre</span><i>${x.form === "kort" ? "" : tal.numre}</i>`, "mini")}${hop(x, "steder", `${ikon("sted")}<span>Her sidder tingene</span><i>${x.form === "kort" ? "" : tal.steder}</i>`, "mini")}</div>
-    ${x.form === "kort" ? "" : `<footer class="fod"><span>${esc(c.undertitel || "")}</span><span>Opdateret ${esc(c.opdateret || "")}</span></footer>`}
+    ${aiGenvej}
+    <div class="ekstra">${hop(x, "numre", `${ikon2("telefon")}<span>Vigtige numre</span><i>${x.form === "kort" ? "" : tal.numre}</i>`, "mini")}${hop(x, "steder", `${ikon2("sted")}<span>Her sidder tingene</span><i>${x.form === "kort" ? "" : tal.steder}</i>`, "mini")}</div>
+    ${aiInfo}
+    ${x.form === "kort" ? "" : `<footer class="fod"><span>${esc2(c.undertitel || "")}</span><span>Opdateret ${esc2(c.opdateret || "")}</span></footer>`}
   </section>`;
   }
   function numreHtml(c, x) {
     return `<section class="ark" id="numre">${hoved(c, x, "numre", "Vigtige numre", "telefon", "roed")}
-    ${c.adresse ? `<p class="adresse">${ikon("sted")}<span><small>Vores adresse</small><b>${tekst(c, x, c.adresse)}</b></span></p>` : ""}
+    ${c.adresse ? `<p class="adresse">${ikon2("sted")}<span><small>Vores adresse</small><b>${tekst(c, x, c.adresse)}</b></span></p>` : ""}
     <ul class="numre">${liste(c.numre).map((n) => nummerRaekke(c, x, n)).join("")}</ul>${fod(c, x)}</section>`;
   }
   function stederHtml(c, x) {
@@ -222,8 +581,8 @@
     return `<section class="ark" id="steder">${hoved(c, x, "steder", "Her sidder tingene", "sted", "blaa")}
     <p class="indled">Gå en tur sammen, og find tingene, mens alt virker.</p>
     <dl class="steder">${steder.map(([id, f]) => {
-      const s = svar(c, id);
-      return `<div class="${s ? "" : "tomt"}"><dt>${esc(f.sted)}</dt><dd>${s ? telGoer(s) : `<span class="udfyld"><b>Udfyld:</b> ${esc(f.navn)}</span>`}</dd></div>`;
+      const s = svar2(c, id);
+      return `<div class="${s ? "" : "tomt"}"><dt>${esc2(f.sted)}</dt><dd>${s ? telGoer(s) : `<span class="udfyld"><b>Udfyld:</b> ${esc2(f.navn)}</span>`}</dd></div>`;
     }).join("")}</dl>${fod(c, x)}</section>`;
   }
   function sideHtml(c, x, id) {
@@ -233,19 +592,19 @@
     const trin = (t) => `<li><span class="tal">${++nr}</span><div>${tekst(c, x, t)}</div></li>`;
     const dele = liste(s.dele).map((d) => {
       nr = 0;
-      return `<div class="del"><h3>${esc(d.titel)}</h3><ol class="trin">${liste(d.trin).map(trin).join("")}</ol></div>`;
+      return `<div class="del"><h3>${esc2(d.titel)}</h3><ol class="trin">${liste(d.trin).map(trin).join("")}</ol></div>`;
     }).join("");
     nr = 0;
     const alene = liste(s.trin).length ? `<ol class="trin">${s.trin.map(trin).join("")}</ol>` : "";
-    const lamper = liste(s.lamper).length ? `<ul class="lamper">${s.lamper.map((l) => `<li><i style="--l:${/^#[0-9a-f]{3,8}$/i.test(l.farve) ? l.farve : "transparent"}"></i><b>${esc(l.navn)}</b><span>${tekst(c, x, l.tekst)}</span></li>`).join("")}</ul>` : "";
-    const boks = (klasse, ik, titel, punkter) => liste(punkter).length ? `<div class="boks ${klasse}"><h3>${ikon(ik)}${titel}</h3><ul>${punkter.map((p) => `<li>${tekst(c, x, p)}</li>`).join("")}</ul></div>` : "";
+    const lamper = liste(s.lamper).length ? `<ul class="lamper">${s.lamper.map((l) => `<li><i style="--l:${/^#[0-9a-f]{3,8}$/i.test(l.farve) ? l.farve : "transparent"}"></i><b>${esc2(l.navn)}</b><span>${tekst(c, x, l.tekst)}</span></li>`).join("")}</ul>` : "";
+    const boks = (klasse, ik, titel, punkter) => liste(punkter).length ? `<div class="boks ${klasse}"><h3>${ikon2(ik)}${titel}</h3><ul>${punkter.map((p) => `<li>${tekst(c, x, p)}</li>`).join("")}</ul></div>` : "";
     const numre = liste(s.ring).map((r) => liste(c.numre).find((n) => n.id === r)).filter(Boolean);
-    return `<section class="ark side" id="${esc(id)}" style="--f:${farve(s.farve)}">${hoved(c, x, id, s.titel, s.ikon, s.farve)}
-    ${s.fare ? `<p class="fare">${ikon("pas")}<span>${tekst(c, x, s.fare)}</span></p>` : ""}
-    ${s.rolig ? `<p class="rolig">${ikon("flueben")}<span>${tekst(c, x, s.rolig)}</span></p>` : ""}
+    return `<section class="ark side" id="${esc2(id)}" style="--f:${farve(s.farve)}">${hoved(c, x, id, s.titel, s.ikon, s.farve)}
+    ${s.fare ? `<p class="fare">${ikon2("pas")}<span>${tekst(c, x, s.fare)}</span></p>` : ""}
+    ${s.rolig ? `<p class="rolig">${ikon2("flueben")}<span>${tekst(c, x, s.rolig)}</span></p>` : ""}
     <div class="venstre">${alene}${lamper}${dele}</div>
     <div class="hoejre">${boks("ikke", "stop", "Lad være med det her", s.ikke)}
-    ${numre.length ? `<div class="boks ring"><h3>${ikon("telefon")}Ring til</h3><ul class="numre">${numre.map((n) => nummerRaekke(c, x, n, true)).join("")}</ul></div>` : ""}
+    ${numre.length ? `<div class="boks ring"><h3>${ikon2("telefon")}Ring til</h3><ul class="numre">${numre.map((n) => nummerRaekke(c, x, n, true)).join("")}</ul></div>` : ""}
     ${boks("viden", "info", "Godt at vide", s.viden)}</div>
     ${fod(c, x)}</section>`;
   }
@@ -254,9 +613,16 @@
     if (!m.length) return "";
     return `<section class="ark" id="mangler">${hoved(c, x, "mangler", "Det mangler vi at skrive", "blyant", "graa")}
     <p class="indled">Skriv svarene i Home Assistant på siden Nødmappe, eller skriv dem her med en kuglepen. Skriv aldrig selve koderne, kun hvor de ligger.</p>
-    <ol class="skriv">${m.map((f) => `<li><span>${esc(f.navn)}</span><i></i></li>`).join("")}</ol>${fod(c, x)}</section>`;
+    <ol class="skriv">${m.map((f) => `<li><span>${esc2(f.navn)}</span><i></i></li>`).join("")}</ol>${fod(c, x)}</section>`;
   }
-  var alleSider = (c, x) => [forsideHtml(c, x), numreHtml(c, x), stederHtml(c, x), ...liste(c.sider).map((s) => sideHtml(c, x, s.id)), manglerHtml(c, x)].join("\n");
+  var alleSider = (c, x) => [
+    forsideHtml(c, x),
+    numreHtml(c, x),
+    stederHtml(c, x),
+    ...liste(c.sider).map((s) => sideHtml(c, x, s.id)),
+    x.form === "telefon" && !x.udenInteraktivHjaelp && harHjaelp(c) ? hjaelpHtml(c, x) : "",
+    manglerHtml(c, x)
+  ].filter(Boolean).join("\n");
   var FAELLES = `
 *{box-sizing:border-box}
 .ikon{width:1em;height:1em;fill:currentColor;flex:none;display:block}
@@ -323,6 +689,7 @@ body{margin:0;color:#14191e;background:#fff;font-family:"Inter",-apple-system,"S
 .fod{display:flex;justify-content:space-between;gap:1em;color:#52606c}
 .tilforside{display:inline-flex;align-items:center;gap:.35em;font-weight:700;color:#14191e}
 .skriv li{border-bottom:1.5px solid #8894a0}
+.ai-info{display:flex;gap:.55em;align-items:flex-start;background:#eef2f5;color:#1f2b35;border-radius:.6em;padding:.55em .75em;line-height:1.3}.ai-info .ikon{font-size:1.3em;color:#1557a0;flex:none;margin-top:.05em}
 `;
   var A4 = `
 @page{size:A4;margin:0}
@@ -345,6 +712,7 @@ h1{font-size:44pt;line-height:1;font-weight:800;letter-spacing:-.025em}
 .kikon{width:17mm}
 .kside{font-size:20pt}
 .ekstra{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm}.mini{font-size:13.5pt}
+.ai-info{font-size:9.3pt;padding:2.2mm 3.2mm;line-height:1.25}
 #numre .numre{font-size:.92em;gap:0}#numre .nr{font-size:1.18em}#numre .hvem small{font-size:.76em}
 .steder>div{padding:2.6mm 0}
 .steder{font-size:.95em}
@@ -372,19 +740,21 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
 .steder>div{grid-template-columns:1fr;gap:3px;padding:11px 0}
 .skriv li{padding:9px 0}
 .del+.del,.del{border-top:2px solid #cfd6dc;padding-top:14px}
+.ai-info{font-size:15px;padding:12px 14px}
 `;
   var htmlRamme = (titel, css, krop, script = "") => `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no"><title>${esc(titel)}</title><style>${css}</style></head><body>${krop}${script}</body></html>`;
+<meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no"><title>${esc2(titel)}</title><style>${css}</style></head><body>${krop}${script}</body></html>`;
   var PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=a.classList.contains('side')?1.16:1;a.style.setProperty('--s',s);while(a.scrollHeight>a.clientHeight+1&&s>.55){s-=.02;a.style.setProperty('--s',s.toFixed(2))}a.dataset.s=s.toFixed(2);if(a.scrollHeight>a.clientHeight+1)a.dataset.forlang=1}`;
   var trykDokument = (c, { skrift = "" } = {}) => htmlRamme(c.titel || "Nødmappe", skrift + FAELLES + PAPIR + A4, alleSider(c, { form: "tryk" }), `<script>${PAS_IND}<\/script>`);
   var TELEFON_CSS = `${FAELLES}${PAPIR}${MOBIL}`;
-  var telefonDokument = (c, { skrift = "", ekstraCss = "" } = {}) => htmlRamme(
-    c.titel || "Nødmappe",
-    `${skrift}${TELEFON_CSS}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`,
-    alleSider(c, { form: "telefon" })
-  );
-  var telefonDele = (c) => ({ css: TELEFON_CSS, krop: alleSider(c, { form: "telefon" }), titel: c.titel || "Nødmappe" });
+  var telefonDokument = (c, { skrift = "", ekstraCss = "", udenInteraktivHjaelp = false } = {}) => {
+    const medHjaelp = !udenInteraktivHjaelp && harHjaelp(c);
+    const css = `${skrift}${TELEFON_CSS}${medHjaelp ? HJAELP_CSS : ""}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`;
+    const script = medHjaelp ? `<script>(${hjaelpKlient.toString()})(document,${JSON.stringify(hjaelpKonfig(c, "telefon")).replace(/<\//g, "<\\/")});<\/script>` : "";
+    return htmlRamme(c.titel || "Nødmappe", css, alleSider(c, { form: "telefon", udenInteraktivHjaelp }), script);
+  };
+  var telefonDele = (c) => ({ css: TELEFON_CSS, krop: alleSider(c, { form: "telefon", udenInteraktivHjaelp: true }), titel: c.titel || "Nødmappe" });
   function maerkatDokument(c, { skrift = "" } = {}) {
     const tal = sidetal(c);
     const m = liste(c.maerkater).flatMap((e) => Array.from({ length: Math.max(1, Math.min(12, e.antal || 1)) }, () => e));
@@ -392,7 +762,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
     for (let i = 0; i < m.length; i += 12) sider.push(m.slice(i, i + 12));
     const et = (e) => {
       const s = liste(c.sider).find((q) => q.id === e.side);
-      return `<div class="mk" style="--f:${farve(s?.farve)}"><div class="mi">${ikon(s?.ikon || "sted")}</div><div class="mt"><small>${esc(e.sted)}</small><b>Se side ${tal[e.side]}</b><span>i nødmappen</span>${e.tekst ? `<em>${tekst(c, { form: "tryk" }, e.tekst)}</em>` : ""}</div></div>`;
+      return `<div class="mk" style="--f:${farve(s?.farve)}"><div class="mi">${ikon2(s?.ikon || "sted")}</div><div class="mt"><small>${esc2(e.sted)}</small><b>Se side ${tal[e.side]}</b><span>i nødmappen</span>${e.tekst ? `<em>${tekst(c, { form: "tryk" }, e.tekst)}</em>` : ""}</div></div>`;
     };
     return htmlRamme(
       "Mærkater",
@@ -1323,7 +1693,7 @@ ${xref}
   };
 
   // src/kort.js
-  var VERSION = "0.2.0";
+  var VERSION = "0.3.0";
   var LAENGST = 150;
   var TYPE = "custom:husets-noedmappe";
   var netopGemt = 0;
@@ -1337,6 +1707,7 @@ ${xref}
   var KORT_CSS = `
 :host{display:block;--roed:#b3261e}
 ${FAELLES}
+${HJAELP_CSS}
 .flade{container-type:inline-size;color:var(--primary-text-color,#14191e);font-family:var(--ha-font-family-body,var(--paper-font-body1_-_font-family,Roboto,-apple-system,"Segoe UI",Arial,sans-serif));font-size:18px;line-height:1.38;padding:14px;max-width:1240px;margin:0 auto;box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;text-align:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--primary-color,#1557a0);outline-offset:2px}
@@ -1464,7 +1835,7 @@ h3.afsnit{font-size:22px;margin-top:6px}
       return this._findes(id) ? id : "forside";
     }
     _findes(id) {
-      return ["forside", "numre", "steder", "udfyld", "hent"].includes(id) || (this._c?.sider || []).some((s) => s.id === id);
+      return ["forside", "numre", "steder", "udfyld", "hent", "hjaelp"].includes(id) || (this._c?.sider || []).some((s) => s.id === id);
     }
     _gaaTil(id) {
       if (!this._findes(id) || id === this._side) return;
@@ -1479,33 +1850,41 @@ h3.afsnit{font-size:22px;margin-top:6px}
       if (!c) return;
       const x = { form: "kort" };
       const s = this._side;
-      const indhold = s === "forside" ? forsideHtml(c, x) + this._ekstra() : s === "numre" ? numreHtml(c, x) : s === "steder" ? stederHtml(c, x) : s === "udfyld" ? this._udfyld() : s === "hent" ? this._hent() : sideHtml(c, x, s);
-      const bjaelke = s === "forside" ? "" : `<div class="bjaelke"><button type="button" class="tilbage" data-side="forside">${ikon("tilbage")}<span>Hvad er der galt?</span></button><a class="ring112" href="tel:112">${ikon("telefon")}112</a></div>`;
+      const indhold = s === "forside" ? forsideHtml(c, x) + this._ekstra() : s === "numre" ? numreHtml(c, x) : s === "steder" ? stederHtml(c, x) : s === "udfyld" ? this._udfyld() : s === "hent" ? this._hent() : s === "hjaelp" ? this._hjaelp() : sideHtml(c, x, s);
+      const bjaelke = s === "forside" ? "" : `<div class="bjaelke"><button type="button" class="tilbage" data-side="forside">${ikon2("tilbage")}<span>Hvad er der galt?</span></button><a class="ring112" href="tel:112">${ikon2("telefon")}112</a></div>`;
       this.shadowRoot.innerHTML = `<style>${KORT_CSS}</style><div class="flade">${bjaelke}${indhold}</div>`;
+      if (s === "hjaelp" && harHjaelp(c)) hjaelpKlient(this.shadowRoot, hjaelpKonfig(c, "kort"));
       if (top) this.scrollIntoView?.({ block: "start" });
     }
     _ekstra() {
       const n = mangler(this._c).length;
-      const udfyld = this._admin ? `<button type="button" class="mini hent" data-side="udfyld">${ikon(n ? "blyant" : "flueben")}<span>${n ? `Skriv det, der mangler<small>${n} ting endnu</small>` : "Ret svarene<small>Alt er udfyldt</small>"}</span></button>` : "";
-      return `<div class="ekstra" style="margin-top:12px">${udfyld}<button type="button" class="mini hent" data-side="hent">${ikon("mobil")}<span>Til telefon og papir<small>Virker, når nettet er nede</small></span></button></div>`;
+      const ai = harHjaelp(this._c) ? `<button type="button" class="ai-genvej" data-side="hjaelp" style="--f:${FARVER.blaa}"><span class="kikon">${ikon2("spoerg")}</span><span class="ktekst"><b>Spørg husets AI om hjælp</b><small>Finder fejlen og foreslår én sikker løsning — virker også uden internet</small></span><span class="kside">${ikon2("pil")}</span></button>` : "";
+      const udfyld = this._admin ? `<button type="button" class="mini hent" data-side="udfyld">${ikon2(n ? "blyant" : "flueben")}<span>${n ? `Skriv det, der mangler<small>${n} ting endnu</small>` : "Ret svarene<small>Alt er udfyldt</small>"}</span></button>` : "";
+      return `${ai}<div class="ekstra" style="margin-top:12px">${udfyld}<button type="button" class="mini hent" data-side="hent">${ikon2("mobil")}<span>Til telefon og papir<small>Virker, når nettet er nede</small></span></button></div>`;
+    }
+    _hjaelp() {
+      if (!harHjaelp(this._c)) {
+        return `<section class="ark" id="hjaelp"><header class="hoved" style="--f:${FARVER.blaa}">${ikon2("spoerg")}<h2>Spørg husets AI om hjælp</h2></header><p class="advarsel">AI-hjælpen er ikke sat op i kortets konfiguration endnu. Brug siderne i nødmappen i stedet.</p></section>`;
+      }
+      return hjaelpHtml(this._c, { form: "kort" });
     }
     _udfyld() {
       const c = this._c;
       if (!this._admin) return '<section class="ark"><p class="advarsel">Kun en administrator i Home Assistant kan rette svarene.</p></section>';
       const alle = Object.entries(c.felter || {});
       const felt = ([id, f]) => {
-        const v = this._kladde[id] ?? svar(c, id);
+        const v = this._kladde[id] ?? svar2(c, id);
         const kode = lignerKode(f, v);
-        return `<div class="felt${kode ? " fejl" : ""}" data-ramme="${esc(id)}"><label for="f-${esc(id)}">${esc(f.navn)}</label>
-        <textarea id="f-${esc(id)}" data-felt="${esc(id)}" rows="2" maxlength="${LAENGST}" autocomplete="off">${esc(v)}</textarea>
-        ${f.hjaelp ? `<small>${esc(f.hjaelp)}</small>` : ""}<p class="advar" ${kode ? "" : "hidden"}>Det ligner en kode. Skriv kun, hvor den ligger, for eksempel »Koden ligger i skabet«.</p></div>`;
+        return `<div class="felt${kode ? " fejl" : ""}" data-ramme="${esc2(id)}"><label for="f-${esc2(id)}">${esc2(f.navn)}</label>
+        <textarea id="f-${esc2(id)}" data-felt="${esc2(id)}" rows="2" maxlength="${LAENGST}" autocomplete="off">${esc2(v)}</textarea>
+        ${f.hjaelp ? `<small>${esc2(f.hjaelp)}</small>` : ""}<p class="advar" ${kode ? "" : "hidden"}>Det ligner en kode. Skriv kun, hvor den ligger, for eksempel »Koden ligger i skabet«.</p></div>`;
       };
       const blok = (titel, l) => l.length ? `<h3 class="afsnit">${titel}</h3><div class="gruppe">${l.map(felt).join("")}</div>` : "";
-      const tom = (e) => !svar(c, e[0]);
-      return `<section class="ark"><header class="hoved" style="--f:${FARVER.graa}">${ikon("blyant")}<h2>Skriv det, der mangler</h2></header>
+      const tom = (e) => !svar2(c, e[0]);
+      return `<section class="ark"><header class="hoved" style="--f:${FARVER.graa}">${ikon2("blyant")}<h2>Skriv det, der mangler</h2></header>
       <p class="indled">Skriv kort, så en gæst kan forstå det. Skriv aldrig selve koderne, kun hvor de ligger. Skriver du et telefonnummer sammen med et navn, kan man trykke på nummeret og ringe op.</p>
       ${blok("Vigtigst", alle.filter((e) => tom(e) && e[1].vigtig))}${blok("Når du har tid", alle.filter((e) => tom(e) && !e[1].vigtig))}${blok("Allerede skrevet", alle.filter((e) => !tom(e)))}
-      <div class="gem"><button type="button" class="knap" data-gem>${ikon("flueben")}Gem</button><span class="besked" role="status">${esc(this._besked)}</span></div></section>`;
+      <div class="gem"><button type="button" class="knap" data-gem>${ikon2("flueben")}Gem</button><span class="besked" role="status">${esc2(this._besked)}</span></div></section>`;
     }
     _hent() {
       const k = koder(this._c);
@@ -1513,8 +1892,8 @@ h3.afsnit{font-size:22px;margin-top:6px}
       if (!k.length) setTimeout(() => {
         if (this._side === "hent" && this.isConnected) this._lavPdf();
       }, 60);
-      return `<section class="ark"><header class="hoved" style="--f:${FARVER.blaa}">${ikon("mobil")}<h2>Til telefon og papir</h2></header>
-      ${k.length ? `<p class="fare">${ikon("pas")}<span>Der ser ud til at stå en kode i mappen. Fjern den først: ${esc(k.join(", "))}</span></p>` : ""}
+      return `<section class="ark"><header class="hoved" style="--f:${FARVER.blaa}">${ikon2("mobil")}<h2>Til telefon og papir</h2></header>
+      ${k.length ? `<p class="fare">${ikon2("pas")}<span>Der ser ud til at stå en kode i mappen. Fjern den først: ${esc2(k.join(", "))}</span></p>` : ""}
       <p class="advarsel">Denne side virker kun, når Home Assistant kører. Gem derfor mappen på telefonen, og hav den også på papir.</p>
       <h3 class="afsnit">På iPhone</h3>
       <ol class="vej"><li>Tryk på <b>Gem på telefonen</b> herunder. Sker der ikke noget, så åbn siden i <b>Safari</b> i stedet for appen.</li>
@@ -1523,7 +1902,7 @@ h3.afsnit{font-size:22px;margin-top:6px}
         <li>Prøv den: Slå flytilstand til, og åbn <b>noedmappe.pdf</b> i appen <b>Arkiver</b>.</li></ol>
       <h3 class="afsnit">På papir</h3>
       <p>Tryk på <b>Print mappen</b> på en computer. Vælg A4, farver og ingen margener. Mærkaterne kan klippes ud og sættes op ved tavle, vand og teknik.</p>
-      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon("mobil")}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon("print")}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon("print")}Print mærkater</button><button type="button" class="knap lys" data-hent="html">Gem som webside</button><span class="besked" role="status">${esc(this._besked)}</span></div>
+      <div class="gem"><button type="button" class="knap" data-hent="telefon">${ikon2("mobil")}Gem på telefonen</button><button type="button" class="knap lys" data-hent="print">${ikon2("print")}Print mappen</button><button type="button" class="knap lys" data-hent="maerkater">${ikon2("print")}Print mærkater</button><button type="button" class="knap lys" data-hent="html">Gem som webside</button><span class="besked" role="status">${esc2(this._besked)}</span></div>
       <p class="indled">Har du rettet noget, så gem og print igen. Den gamle kopi retter ikke sig selv.</p></section>`;
     }
     _lavPdf() {
@@ -1553,7 +1932,7 @@ h3.afsnit{font-size:22px;margin-top:6px}
       else this._gem(knap);
     }
     async _gem(knap) {
-      const nye = Object.entries(this._kladde).map(([id, v]) => [id, String(v).trim()]).filter(([id, v]) => this._c.felter[id] && v !== svar(this._c, id));
+      const nye = Object.entries(this._kladde).map(([id, v]) => [id, String(v).trim()]).filter(([id, v]) => this._c.felter[id] && v !== svar2(this._c, id));
       if (!nye.length) {
         this._sig("Der er ikke noget nyt at gemme.");
         return;
@@ -1657,12 +2036,12 @@ h3.afsnit{font-size:22px;margin-top:6px}
     _tegn() {
       const c = this._k.indhold;
       const r = this.shadowRoot || this.attachShadow({ mode: "open" });
-      const o = (sti, navn, vaerdi, raekker) => `<label>${navn}<textarea data-sti="${sti}" rows="${raekker}">${esc(vaerdi)}</textarea></label>`;
+      const o = (sti, navn, vaerdi, raekker) => `<label>${navn}<textarea data-sti="${sti}" rows="${raekker}">${esc2(vaerdi)}</textarea></label>`;
       r.innerHTML = `<style>:host{display:block}label{display:grid;gap:4px;font-weight:600;margin:10px 0}textarea{font:inherit;font-weight:400;padding:9px;border:1px solid var(--divider-color,#aab4bd);border-radius:8px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#111);resize:vertical}details{border:1px solid var(--divider-color,#cfd6dc);border-radius:10px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700;padding:6px 0}p{color:var(--secondary-text-color,#555)}</style>
       <p>Svar på det gule »Udfyld« skrives på selve siden under »Skriv det, der mangler«. Her kan du rette teksterne. Skriv ét punkt på hver linje. Lad det, der står i {{ }}, være.</p>
       ${o("titel", "Navn på mappen", c.titel, 1)}${o("adresse", "Jeres adresse", c.adresse, 1)}
-      ${c.sider.map((s, i) => `<details><summary>${esc(s.titel)}</summary>${o(`sider.${i}.titel`, "Overskrift", s.titel, 1)}${"fare" in s ? o(`sider.${i}.fare`, "Rød advarsel", s.fare, 2) : ""}
-        ${(s.dele || []).map((d, j) => o(`sider.${i}.dele.${j}.trin`, `Trin: ${esc(d.titel)}`, d.trin.join("\n"), d.trin.length + 1)).join("")}
+      ${c.sider.map((s, i) => `<details><summary>${esc2(s.titel)}</summary>${o(`sider.${i}.titel`, "Overskrift", s.titel, 1)}${"fare" in s ? o(`sider.${i}.fare`, "Rød advarsel", s.fare, 2) : ""}
+        ${(s.dele || []).map((d, j) => o(`sider.${i}.dele.${j}.trin`, `Trin: ${esc2(d.titel)}`, d.trin.join("\n"), d.trin.length + 1)).join("")}
         ${s.trin ? o(`sider.${i}.trin`, "Trin", s.trin.join("\n"), s.trin.length + 1) : ""}
         ${o(`sider.${i}.ikke`, "Lad være med det her", (s.ikke || []).join("\n"), 3)}${o(`sider.${i}.viden`, "Godt at vide", (s.viden || []).join("\n"), 4)}</details>`).join("")}`;
       if (!this._lytter) {

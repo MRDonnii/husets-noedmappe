@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { tjek, sidetal, mangler, tekst, trykDokument, telefonDokument, maerkatDokument, lignerKode, koder, sideHtml, numreHtml, telLink } from '../src/skabelon.js';
+import vm from 'node:vm';
+import { tjek, sidetal, mangler, tekst, trykDokument, telefonDokument, telefonDele, maerkatDokument, lignerKode, koder, sideHtml, numreHtml, telLink } from '../src/skabelon.js';
+import { harHjaelp, hjaelpKonfig, hjaelpHtml } from '../src/hjaelp.js';
 
 const laes = (n) => JSON.parse(fs.readFileSync(new URL(`../eksempel/${n}.json`, import.meta.url)));
 for (const navn of ['skabelon', 'eksempel']) {
@@ -80,8 +82,71 @@ test('fejl i indholdet bliver sagt på dansk', () => {
   assert.equal(tjek(c).length, 3);
   assert.equal(sidetal(c).brand, 4);
 });
+test('papirudgave og telefon-PDF viser AI-info og lækker aldrig token', () => {
+  const c = laes('eksempel');
+  const hemmeligtToken = 'hemmeligt-test-token-xyz';
+  c.hjaelp = { adresser: ['http://homeassistant.local:8765'], token: hemmeligtToken };
+
+  const tryk = trykDokument(c);
+  assert.match(tryk, /Hjælp fra husets AI:/);
+  assert.match(tryk, /strøm, server og husets wifi kører/);
+  assert.ok(!tryk.includes(hemmeligtToken));
+  assert.ok(!tryk.includes('homeassistant.local'));
+
+  const maerkater = maerkatDokument(c);
+  assert.ok(!maerkater.includes(hemmeligtToken));
+
+  const dele = telefonDele(c);
+  assert.match(dele.krop, /Hjælp fra husets AI:/);
+  assert.ok(!dele.krop.includes(hemmeligtToken));
+  assert.ok(!dele.krop.includes('id="hjaelp"'));
+});
+test('telefon-HTML har interaktiv AI-hjælp når hjaelp er sat og skjuler den ved PDF', () => {
+  const c = laes('eksempel');
+  const hemmeligtToken = 'hemmeligt-test-token-xyz';
+  c.hjaelp = { adresser: ['http://homeassistant.local:8765/'], token: hemmeligtToken };
+  assert.equal(harHjaelp(c), true);
+
+  const html = telefonDokument(c);
+  assert.match(html, /href="#hjaelp"/);
+  assert.match(html, /id="hjaelp"/);
+  assert.match(html, /Spørg husets AI om hjælp/);
+  assert.match(html, /data-ai-problem="internet"/);
+  assert.match(html, /data-ai-problem="lys"/);
+  assert.match(html, /data-ai-problem="varme"/);
+  assert.match(html, /data-ai-problem="ha"/);
+  assert.match(html, /data-ai-problem="andet"/);
+  assert.match(html, /\/api\/undersoeg/);
+  assert.match(html, /\/api\/udfoer/);
+  assert.match(html, /\/api\/giv_besked/);
+  assert.ok(!html.includes('{{') && !html.includes('undefined') && !html.includes('NaN'));
+
+  // Alle interne links i telefonfilen med AI-hjælp rammer fortsat en side
+  const id = new Set([...html.matchAll(/ id="([\w-]+)"/g)].map((m) => m[1]));
+  for (const m of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(id.has(m[1]), m[1]);
+
+  // Inline-scriptet er gyldig JavaScript uden ydre afhængigheder
+  const scriptMatch = html.match(/<script>([\s\S]+)<\/script>/);
+  assert.ok(scriptMatch);
+  assert.doesNotThrow(() => new vm.Script(scriptMatch[1]));
+
+  // Konfiguration fjerner trailing slash og samler relevante numre
+  const cfg = hjaelpKonfig(c, 'telefon');
+  assert.deepEqual(cfg.adresser, ['http://homeassistant.local:8765']);
+  assert.equal(cfg.token, hemmeligtToken);
+  assert.ok(cfg.problemer.internet.numre.length > 0);
+  assert.match(hjaelpHtml(c, { form: 'kort' }), /id="hjaelp"/);
+
+  // Ved PDF-generering skjules den interaktive AI-hjælp helt
+  const pdfHtml = telefonDokument(c, { udenInteraktivHjaelp: true });
+  assert.ok(!pdfHtml.includes('id="hjaelp"'));
+  assert.ok(!pdfHtml.includes('<script'));
+  assert.ok(!pdfHtml.includes(hemmeligtToken));
+  assert.ok(!pdfHtml.includes('homeassistant.local'));
+  assert.match(pdfHtml, /Hjælp fra husets AI:/);
+});
 test('intet privat i det, der kan komme på GitHub', () => {
-  const filer = ['src/skabelon.js', 'src/tekster.js', 'src/pdf.js', 'src/kort.js', 'eksempel/skabelon.json', 'eksempel/eksempel.json', 'dist/husets-noedmappe.js', 'README.md', 'vaerktoej/lav-filer.mjs'];
+  const filer = ['src/skabelon.js', 'src/hjaelp.js', 'src/tekster.js', 'src/pdf.js', 'src/kort.js', 'eksempel/skabelon.json', 'eksempel/eksempel.json', 'dist/husets-noedmappe.js', 'README.md', 'vaerktoej/lav-filer.mjs'];
   for (const f of filer) {
     const t = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/(["'`])M[\d.,\sA-Za-z-]+\1/g, ''); // uden ikonernes streger
     assert.ok(!/\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+/.test(t), f + ': ip');

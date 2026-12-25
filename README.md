@@ -57,3 +57,7 @@ Det giver en PDF til papir, en PDF og en HTML-fil til telefonen og et ark mærka
 ## Godt at vide
 
 Mappen er hjælp i farten og erstatter ikke fagfolk. Er der fare, så ring 112. Ikonerne er fra Material Design Icons (Apache 2.0).
+
+## Nyheder i v0.3.0: Valgfri AI-hjælp
+
+Hvis du har en lokal nødhjælpstjeneste kørende på hjemmenetværket, kan du tilføje `hjaelp` i kortets `indhold` med `adresser` og `token` (fx `http://homeassistant.local:8765`). Så vises knappen **Spørg husets AI om hjælp** både i Home Assistant-kortet og i den selvstændige telefon-HTML (`noedmappe-telefon.html`), mens papirudgaven og PDF'erne altid udelader token og i stedet forklarer, hvornår AI-hjælpen virker.

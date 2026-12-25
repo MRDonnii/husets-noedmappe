@@ -1,0 +1,63 @@
+{
+  "port": 8765,
+  "bind_host": "0.0.0.0",
+  "auth_token": "udskift-med-lang-tilfaeldig-hemmelighed",
+  "cors_origins": ["*"],
+  "host_ssh": [
+    "ssh",
+    "-i",
+    "/config/id_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "-o",
+    "ConnectTimeout=4",
+    "root@192.0.2.10"
+  ],
+  "router": {
+    "host": "192.0.2.1",
+    "porte": [443, 80]
+  },
+  "internet_direkte_maal": [
+    ["1.1.1.1", 443],
+    ["9.9.9.9", 443]
+  ],
+  "dns_servere": [
+    "192.0.2.11",
+    "192.0.2.15"
+  ],
+  "dns_test_domaene": "example.com",
+  "home_assistant": {
+    "url": "http://192.0.2.25:8123",
+    "vm_navn": "HomeAssistant"
+  },
+  "beskedcentral": {
+    "host": "192.0.2.10",
+    "port": 1883,
+    "container": "mosquitto"
+  },
+  "lys_forbindelse": {
+    "container": "zigbee2mqtt",
+    "log_linjer": 8
+  },
+  "adgang_udefra": {
+    "container": "cloudflared"
+  },
+  "varme": {
+    "url": "http://192.0.2.25:8123/api/webhook/eksempel-varme-status",
+    "headers": {}
+  },
+  "ollama": {
+    "url": "http://192.0.2.10:11434",
+    "model": "qwen3.5:9b",
+    "timeout_sek": 25
+  },
+  "gemini_cmd": [],
+  "reparation": {
+    "token_ttl_sek": 300,
+    "cooldown_sek": 120,
+    "vent_sek": 15,
+    "besked_webhook": "http://192.0.2.25:8123/api/webhook/eksempel-noedhjaelp-besked"
+  }
+}

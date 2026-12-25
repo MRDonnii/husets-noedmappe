@@ -2,6 +2,7 @@
 // så teksten altid er den samme alle tre steder. Ingen afhængigheder og intet udefra.
 import { IKONER } from './ikoner.js';
 import { findNumre, udenNumre, lignerKode } from './tekster.js';
+import { harHjaelp, hjaelpKonfig, hjaelpHtml, HJAELP_CSS, hjaelpKlient } from './hjaelp.js';
 
 export { findNumre, lignerKode };
 
@@ -107,11 +108,19 @@ export function forsideHtml(c, x) {
   const knapper = liste(c.sider).map((s) => hop(x, s.id,
     `<span class="kikon">${ikon(s.ikon)}</span><span class="ktekst"><b>${esc(s.kort || s.titel)}</b>${s.under ? `<small>${esc(s.under)}</small>` : ''}</span><span class="kside">${x.form === 'kort' ? ikon('pil') : tal[s.id]}</span>`,
     'valg').replace('class="valg"', `class="valg" style="--f:${farve(s.farve)}"`)).join('');
+  const aiGenvej = x.form === 'telefon' && !x.udenInteraktivHjaelp && harHjaelp(c)
+    ? `<a class="ai-genvej" href="#hjaelp" style="--f:${farve('blaa')}"><span class="kikon">${ikon('spoerg')}</span><span class="ktekst"><b>Spørg husets AI om hjælp</b><small>Finder fejlen og foreslår én sikker løsning — virker også uden internet</small></span><span class="kside">${ikon('pil')}</span></a>`
+    : '';
+  const aiInfo = x.form === 'tryk' || x.udenInteraktivHjaelp
+    ? `<div class="ai-info">${ikon('info')}<span><b>Hjælp fra husets AI:</b> Knapperne i Home Assistant og i telefonfilen virker, så længe strøm, server og husets wifi kører — også når internettet er nede. Er strømmen eller wifi nede, så brug denne mappe.</span></div>`
+    : '';
   return `<section class="ark forside" id="forside">
     <div class="top"><p class="over">${esc(c.titel || 'Nødmappe')}</p><h1>Hvad er der galt?</h1></div>
     <a class="et12" href="tel:112">${ikon('telefon')}<span><b>Fare, brand eller tilskadekomne: ring 112 først</b>${c.adresse ? `<small>Sig adressen: ${tekst(c, x, c.adresse)}</small>` : ''}</span></a>
     <nav class="valgene">${knapper}</nav>
+    ${aiGenvej}
     <div class="ekstra">${hop(x, 'numre', `${ikon('telefon')}<span>Vigtige numre</span><i>${x.form === 'kort' ? '' : tal.numre}</i>`, 'mini')}${hop(x, 'steder', `${ikon('sted')}<span>Her sidder tingene</span><i>${x.form === 'kort' ? '' : tal.steder}</i>`, 'mini')}</div>
+    ${aiInfo}
     ${x.form === 'kort' ? '' : `<footer class="fod"><span>${esc(c.undertitel || '')}</span><span>Opdateret ${esc(c.opdateret || '')}</span></footer>`}
   </section>`;
 }
@@ -162,7 +171,14 @@ export function manglerHtml(c, x) {
     <ol class="skriv">${m.map((f) => `<li><span>${esc(f.navn)}</span><i></i></li>`).join('')}</ol>${fod(c, x)}</section>`;
 }
 
-const alleSider = (c, x) => [forsideHtml(c, x), numreHtml(c, x), stederHtml(c, x), ...liste(c.sider).map((s) => sideHtml(c, x, s.id)), manglerHtml(c, x)].join('\n');
+const alleSider = (c, x) => [
+  forsideHtml(c, x),
+  numreHtml(c, x),
+  stederHtml(c, x),
+  ...liste(c.sider).map((s) => sideHtml(c, x, s.id)),
+  x.form === 'telefon' && !x.udenInteraktivHjaelp && harHjaelp(c) ? hjaelpHtml(c, x) : '',
+  manglerHtml(c, x),
+].filter(Boolean).join('\n');
 
 // ---------------------------------------------------------------- udseende
 const FAELLES = `
@@ -232,6 +248,7 @@ body{margin:0;color:#14191e;background:#fff;font-family:"Inter",-apple-system,"S
 .fod{display:flex;justify-content:space-between;gap:1em;color:#52606c}
 .tilforside{display:inline-flex;align-items:center;gap:.35em;font-weight:700;color:#14191e}
 .skriv li{border-bottom:1.5px solid #8894a0}
+.ai-info{display:flex;gap:.55em;align-items:flex-start;background:#eef2f5;color:#1f2b35;border-radius:.6em;padding:.55em .75em;line-height:1.3}.ai-info .ikon{font-size:1.3em;color:#1557a0;flex:none;margin-top:.05em}
 `;
 
 const A4 = `
@@ -255,6 +272,7 @@ h1{font-size:44pt;line-height:1;font-weight:800;letter-spacing:-.025em}
 .kikon{width:17mm}
 .kside{font-size:20pt}
 .ekstra{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm}.mini{font-size:13.5pt}
+.ai-info{font-size:9.3pt;padding:2.2mm 3.2mm;line-height:1.25}
 #numre .numre{font-size:.92em;gap:0}#numre .nr{font-size:1.18em}#numre .hvem small{font-size:.76em}
 .steder>div{padding:2.6mm 0}
 .steder{font-size:.95em}
@@ -283,6 +301,7 @@ h1{font-size:38px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
 .steder>div{grid-template-columns:1fr;gap:3px;padding:11px 0}
 .skriv li{padding:9px 0}
 .del+.del,.del{border-top:2px solid #cfd6dc;padding-top:14px}
+.ai-info{font-size:15px;padding:12px 14px}
 `;
 
 const htmlRamme = (titel, css, krop, script = '') => `<!doctype html>
@@ -296,11 +315,17 @@ export const PAS_IND = `for(const a of document.querySelectorAll('.ark')){let s=
 export const trykDokument = (c, { skrift = '' } = {}) => htmlRamme(c.titel || 'Nødmappe', skrift + FAELLES + PAPIR + A4, alleSider(c, { form: 'tryk' }), `<script>${PAS_IND}</script>`);
 
 const TELEFON_CSS = `${FAELLES}${PAPIR}${MOBIL}`;
-/** Hele mappen som én fil til telefonen. Virker uden net, uden server og uden programkode i filen. */
-export const telefonDokument = (c, { skrift = '', ekstraCss = '' } = {}) => htmlRamme(c.titel || 'Nødmappe',
-  `${skrift}${TELEFON_CSS}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`, alleSider(c, { form: 'telefon' }));
+/** Hele mappen som én fil til telefonen. Virker uden net, uden server og som udgangspunkt uden programkode i filen (medmindre husets AI-hjælp er sat op). */
+export const telefonDokument = (c, { skrift = '', ekstraCss = '', udenInteraktivHjaelp = false } = {}) => {
+  const medHjaelp = !udenInteraktivHjaelp && harHjaelp(c);
+  const css = `${skrift}${TELEFON_CSS}${medHjaelp ? HJAELP_CSS : ''}body{max-width:640px;margin:0 auto}.ark{border-bottom:14px solid #dfe4e8;min-height:100vh}${ekstraCss}`;
+  const script = medHjaelp
+    ? `<script>(${hjaelpKlient.toString()})(document,${JSON.stringify(hjaelpKonfig(c, 'telefon')).replace(/<\//g, '<\\/')});</script>`
+    : '';
+  return htmlRamme(c.titel || 'Nødmappe', css, alleSider(c, { form: 'telefon', udenInteraktivHjaelp }), script);
+};
 /** De samme sider, klar til at blive lavet til en PDF i browseren. */
-export const telefonDele = (c) => ({ css: TELEFON_CSS, krop: alleSider(c, { form: 'telefon' }), titel: c.titel || 'Nødmappe' });
+export const telefonDele = (c) => ({ css: TELEFON_CSS, krop: alleSider(c, { form: 'telefon', udenInteraktivHjaelp: true }), titel: c.titel || 'Nødmappe' });
 
 /** Små mærkater, der peger ind i mappen. A4-ark med 2 x 6 stk. (92 x 43 mm). */
 export function maerkatDokument(c, { skrift = '' } = {}) {

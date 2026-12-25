@@ -3,10 +3,11 @@ import {
   FAELLES, FARVER, esc, ikon, svar, mangler, lignerKode, tjek, forsideHtml, numreHtml, stederHtml, sideHtml,
   trykDokument, telefonDokument, telefonDele, maerkatDokument, koder,
 } from './skabelon.js';
+import { harHjaelp, hjaelpKonfig, hjaelpHtml, HJAELP_CSS, hjaelpKlient } from './hjaelp.js';
 import { lavPdf } from './pdf.js';
 import standard from '../eksempel/skabelon.json';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const LAENGST = 150; // længere svar kan ikke være på papiret
 const TYPE = 'custom:husets-noedmappe';
 // Home Assistant bygger kortet igen, når siden er gemt. Beskeden skal stadig kunne ses bagefter.
@@ -19,6 +20,7 @@ const iDag = () => { const d = new Date(); return `${d.getDate()}. ${MAANEDER[d.
 const KORT_CSS = `
 :host{display:block;--roed:#b3261e}
 ${FAELLES}
+${HJAELP_CSS}
 .flade{container-type:inline-size;color:var(--primary-text-color,#14191e);font-family:var(--ha-font-family-body,var(--paper-font-body1_-_font-family,Roboto,-apple-system,"Segoe UI",Arial,sans-serif));font-size:18px;line-height:1.38;padding:14px;max-width:1240px;margin:0 auto;box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;text-align:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--primary-color,#1557a0);outline-offset:2px}
@@ -139,7 +141,7 @@ class HusetsNoedmappe extends HTMLElement {
     return this._findes(id) ? id : 'forside';
   }
 
-  _findes(id) { return ['forside', 'numre', 'steder', 'udfyld', 'hent'].includes(id) || (this._c?.sider || []).some((s) => s.id === id); }
+  _findes(id) { return ['forside', 'numre', 'steder', 'udfyld', 'hent', 'hjaelp'].includes(id) || (this._c?.sider || []).some((s) => s.id === id); }
 
   _gaaTil(id) {
     if (!this._findes(id) || id === this._side) return;
@@ -158,16 +160,28 @@ class HusetsNoedmappe extends HTMLElement {
     const s = this._side;
     const indhold = s === 'forside' ? forsideHtml(c, x) + this._ekstra()
       : s === 'numre' ? numreHtml(c, x) : s === 'steder' ? stederHtml(c, x)
-        : s === 'udfyld' ? this._udfyld() : s === 'hent' ? this._hent() : sideHtml(c, x, s);
+        : s === 'udfyld' ? this._udfyld() : s === 'hent' ? this._hent()
+          : s === 'hjaelp' ? this._hjaelp() : sideHtml(c, x, s);
     const bjaelke = s === 'forside' ? '' : `<div class="bjaelke"><button type="button" class="tilbage" data-side="forside">${ikon('tilbage')}<span>Hvad er der galt?</span></button><a class="ring112" href="tel:112">${ikon('telefon')}112</a></div>`;
     this.shadowRoot.innerHTML = `<style>${KORT_CSS}</style><div class="flade">${bjaelke}${indhold}</div>`;
+    if (s === 'hjaelp' && harHjaelp(c)) hjaelpKlient(this.shadowRoot, hjaelpKonfig(c, 'kort'));
     if (top) this.scrollIntoView?.({ block: 'start' });
   }
 
   _ekstra() {
     const n = mangler(this._c).length;
+    const ai = harHjaelp(this._c)
+      ? `<button type="button" class="ai-genvej" data-side="hjaelp" style="--f:${FARVER.blaa}"><span class="kikon">${ikon('spoerg')}</span><span class="ktekst"><b>Spørg husets AI om hjælp</b><small>Finder fejlen og foreslår én sikker løsning — virker også uden internet</small></span><span class="kside">${ikon('pil')}</span></button>`
+      : '';
     const udfyld = this._admin ? `<button type="button" class="mini hent" data-side="udfyld">${ikon(n ? 'blyant' : 'flueben')}<span>${n ? `Skriv det, der mangler<small>${n} ting endnu</small>` : 'Ret svarene<small>Alt er udfyldt</small>'}</span></button>` : '';
-    return `<div class="ekstra" style="margin-top:12px">${udfyld}<button type="button" class="mini hent" data-side="hent">${ikon('mobil')}<span>Til telefon og papir<small>Virker, når nettet er nede</small></span></button></div>`;
+    return `${ai}<div class="ekstra" style="margin-top:12px">${udfyld}<button type="button" class="mini hent" data-side="hent">${ikon('mobil')}<span>Til telefon og papir<small>Virker, når nettet er nede</small></span></button></div>`;
+  }
+
+  _hjaelp() {
+    if (!harHjaelp(this._c)) {
+      return `<section class="ark" id="hjaelp"><header class="hoved" style="--f:${FARVER.blaa}">${ikon('spoerg')}<h2>Spørg husets AI om hjælp</h2></header><p class="advarsel">AI-hjælpen er ikke sat op i kortets konfiguration endnu. Brug siderne i nødmappen i stedet.</p></section>`;
+    }
+    return hjaelpHtml(this._c, { form: 'kort' });
   }
 
   _udfyld() {

@@ -46,7 +46,7 @@ await pdf(trykDokument(c, { skrift }), 'noedmappe-A4.pdf', async () => {
 });
 // Telefon-PDF: hver side får præcis den højde, den skal bruge, så man kun ruller ned i ét emne ad gangen.
 const bredde = 390;
-const telefon = telefonDokument(c, { skrift, ekstraCss: '.ark{min-height:0;border:0}body{max-width:none}' });
+const telefon = telefonDokument(c, { skrift, ekstraCss: '.ark{min-height:0;border:0}body{max-width:none}', udenInteraktivHjaelp: true });
 await p.setViewportSize({ width: bredde, height: 800 });
 await p.setContent(telefon, { waitUntil: 'load' });
 await p.evaluate(() => document.fonts.ready);
